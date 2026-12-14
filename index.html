@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SkillCheck · Modo Cerebro</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./animus-tokens.css" />
+  <style>
+    :root {
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --code-bg: #f6f7f9;
+      --code-text: #1d1d1f;
+    }
+    [data-theme="dark"] {
+      --code-bg: #0b111e;
+      --code-text: #e6edf7;
+    }
+
+    .wrap { max-width: 580px; }
+
+    /* Topbar & More Menu (Animus Kit Core) */
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .sync-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; font-weight: 700; color: var(--muted); text-decoration: none; }
+    .more-menu-wrap { position: relative; display: inline-flex; align-items: center; }
+    .more-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .more-btn:hover { color: var(--text); border-color: var(--accent); }
+    .more-dropdown { position: absolute; top: calc(100% + 8px); right: 0; min-width: 200px; padding: 6px; border-radius: 18px; background: rgba(255,255,255,0.88); backdrop-filter: blur(24px) saturate(190%); -webkit-backdrop-filter: blur(24px) saturate(190%); border: 1px solid var(--border); box-shadow: 0 14px 36px rgba(18,22,30,0.14); z-index: 70; display: none; flex-direction: column; gap: 2px; }
+    [data-theme="dark"] .more-dropdown { background: rgba(19, 28, 46, 0.92); }
+    .more-dropdown.open { display: flex; }
+    .more-item { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; padding: 10px 12px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; text-align: left; }
+    .more-item:hover { background: var(--accent-soft); color: var(--accent); }
+    .more-item svg { width: 16px; height: 16px; color: var(--muted); flex-shrink: 0; }
+
+    /* Panels */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Buttons & Interactive Pills */
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .1s; }
+    button:active:not(:disabled) { transform: scale(0.99); }
+    button:disabled { cursor: default; }
+
+    .kbd { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--pill-bg); border: 1px solid var(--border); color: var(--muted); flex-shrink: 0; }
+
+    .pill-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 460px) { .pill-grid { grid-template-columns: repeat(2, 1fr); } }
+    .pill { padding: 11px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--pill-bg); font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill:hover { color: var(--text); border-color: var(--accent); }
+    .pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+
+    .btn-primary { width: 100%; padding: 13px 16px; border-radius: 12px; background: var(--text); color: var(--card); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary .kbd { background: rgba(128,128,128,0.22); border-color: transparent; color: var(--card); }
+
+    .btn-amber { width: 100%; padding: 12px 16px; border-radius: 12px; background: var(--amber-bg); border: 1px solid rgba(199, 138, 26, 0.35); color: var(--amber); font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+    .btn-amber:hover { filter: brightness(0.97); }
+    .btn-amber .kbd { background: transparent; border-color: rgba(199, 138, 26, 0.35); color: var(--amber); }
+
+    .btn-ghost { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--pill-bg); color: var(--muted); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+    /* Session Card & Progress */
+    .session-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .session-left { display: flex; align-items: center; gap: 8px; }
+    .progress-track { width: 100%; height: 4px; background: var(--row-sep); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+    .progress-fill.amber { background: var(--amber); }
+
+    .card.guide-mode { border-color: var(--amber); }
+    .card-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Code Block */
+    .code-box { background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 0; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; }
+    .code-line { display: flex; padding: 2px 14px; border-left: 2.5px solid transparent; transition: background .2s, border-color .2s; }
+    .code-line.hl { background: var(--amber-bg); border-left-color: var(--amber); }
+    .code-num { width: 24px; color: var(--muted); user-select: none; flex-shrink: 0; font-size: 11px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+    .code-line.hl .code-num { color: var(--amber); font-weight: 700; }
+    .code-text { white-space: pre; color: var(--code-text); }
+
+    /* Prompt & Options */
+    .prompt { font-size: 15px; font-weight: 700; line-height: 1.45; color: var(--text); }
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); text-align: left; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 500; color: var(--text); }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--card-hover); }
+    .opt-btn.correct { border-color: var(--green); background: var(--green-bg); color: var(--green); font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: var(--red-bg); color: var(--red); font-weight: 700; }
+    .opt-btn.guide-hover:hover:not(:disabled) { border-color: var(--amber); }
+
+    .idk-row { display: flex; justify-content: flex-end; }
+    .idk-btn { padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); background: var(--pill-bg); display: inline-flex; align-items: center; gap: 6px; }
+    .idk-btn:hover { color: var(--amber); border-color: var(--amber); background: var(--amber-bg); }
+
+    /* Modo Cerebro / Socratic Guide */
+    .guide-header { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--amber); letter-spacing: 0.02em; }
+    .trace-box { display: flex; flex-direction: column; gap: 6px; padding: 11px 13px; border-radius: 12px; background: var(--amber-bg); border: 1px solid rgba(199, 138, 26, 0.28); font-family: var(--mono); font-size: 12px; }
+    .trace-item { display: flex; align-items: baseline; gap: 8px; color: var(--text); }
+    .trace-idx { color: var(--amber); font-weight: 800; }
+    .hint-bar { padding: 10px 12px; border-radius: 10px; background: var(--red-bg); border: 1px solid rgba(201, 58, 58, 0.28); color: var(--red); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+
+    /* Feedback Bar */
+    .feedback-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--row-sep); flex-wrap: wrap; }
+    .fb-status { font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+    .fb-status.ok { color: var(--green); }
+    .fb-status.err { color: var(--red); }
+    .fb-actions { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+    .fb-actions .btn-primary, .fb-actions .btn-amber { width: auto; margin-top: 0; padding: 9px 14px; font-size: 13px; }
+
+    /* Diagnostic / Progreso Rows (R3 1-line rules) */
+    .summary-bars { display: flex; flex-direction: column; gap: 12px; }
+    .bar-row { display: flex; flex-direction: column; gap: 5px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .bar-meta span:last-child { color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+    .bar-track { height: 7px; background: var(--row-sep); border-radius: 99px; overflow: hidden; display: flex; }
+    .bar-cold { background: var(--green); height: 100%; }
+    .bar-guided { background: var(--amber); height: 100%; }
+
+    .proj-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; border-bottom: 1px solid var(--row-sep); gap: 10px; flex-wrap: nowrap; }
+    .proj-row:last-child { border-bottom: none; }
+    .proj-info { min-width: 0; flex: 1; }
+    .proj-title { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .proj-sub { font-size: 11.5px; font-weight: 600; color: var(--amber); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+    .legend { display: flex; gap: 14px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 20px 8px; color: var(--muted); font-size: 13.5px; font-weight: 600; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+
+    /* Liquid Glass Tabbar (Animus Kit Core) */
+    .tabbar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(calc(100% - 36px), 410px); z-index: 55; display: flex; align-items: center; justify-content: space-around; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,0.72); backdrop-filter: blur(24px) saturate(190%); -webkit-backdrop-filter: blur(24px) saturate(190%); border: 1px solid rgba(255,255,255,0.88); box-shadow: 0 12px 34px rgba(18,22,30,0.11); }
+    [data-theme="dark"] .tabbar { background: rgba(19, 28, 46, 0.82); border-color: rgba(156, 181, 209, 0.18); }
+    .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px; border: 0; background: transparent; cursor: pointer; border-radius: 999px; color: var(--muted); font-family: inherit; }
+    .tab svg { width: 21px; height: 21px; }
+    .tab .tab-lbl { font-size: 11.5px; font-weight: 500; line-height: 1.1; }
+    .tab.on { color: var(--text); }
+    .tab.on .tab-lbl { font-weight: 700; color: var(--text); }
+
+    .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--text); color: var(--card); padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 95; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap" data-cid="sc-root-wrap">
+    <!-- TOPBAR + MENÚ ⋯ -->
+    <div class="topbar" data-cid="sc-topbar">
+      <div class="sync-pill" data-cid="sc-status-pill">
+        <span class="dot" style="background: var(--green);"></span>
+        <span>SkillCheck · Modo Cerebro</span>
+      </div>
+      <div class="more-menu-wrap" data-cid="sc-more-menu">
+        <button class="more-btn" id="moreMenuBtn" data-cid="sc-more-btn" aria-label="Acciones secundarias">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>
+          </svg>
+        </button>
+        <div class="more-dropdown" id="moreDropdown" data-cid="sc-more-dropdown">
+          <button class="more-item" id="inspectBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span id="inspectStatus">Inspeccionar UI</span>
+          </button>
+          <button class="more-item" id="menuToggleTheme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span>Cambiar tema</span>
+          </button>
+          <button class="more-item" id="menuResetProgress">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Reiniciar progreso</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 1: INICIO -->
+    <section class="panel active" id="panel-inicio" data-cid="sc-panel-inicio"></section>
+
+    <!-- PESTAÑA 2: ENTRENAR (SESIÓN ACTIVA) -->
+    <section class="panel" id="panel-entreno" data-cid="sc-panel-entreno"></section>
+
+    <!-- PESTAÑA 3: PROGRESO / DIAGNÓSTICO -->
+    <section class="panel" id="panel-progreso" data-cid="sc-panel-progreso"></section>
+  </div>
+
+  <!-- BARRA INFERIOR LIQUID GLASS (3 PESTAÑAS) -->
+  <nav class="tabbar" id="tabbar" data-cid="sc-tabbar">
+    <button class="tab on" data-tab="inicio" data-cid="sc-tab-inicio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="tab-lbl">Inicio</span>
+    </button>
+    <button class="tab" data-tab="entreno" data-cid="sc-tab-entreno">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+      <span class="tab-lbl">Entrenar</span>
+    </button>
+    <button class="tab" data-tab="progreso" data-cid="sc-tab-progreso">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span class="tab-lbl">Progreso</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast">Listo</div>
+
+  <script>
+    /**
+     * ============================================================================
+     * BANCO DE 20 RETOS CON DESGLOSE SOCRÁTICO
+     * ============================================================================
+     */
+    const MODULES = [
+      { id: 'all', label: 'Todos' },
+      { id: 'logica', label: 'Lógica' },
+      { id: 'java', label: 'Java / Flujo' },
+      { id: 'sql', label: 'SQL' },
+      { id: 'backend', label: 'Backend' },
+      { id: 'frontend', label: 'Frontend' },
+      { id: 'git', label: 'Git / Ágil' }
+    ];
+
+    const CHALLENGES = [
+      // ===================== LÓGICA (3) =====================
+      {
+        id: 'log-1',
+        module: 'logica',
+        code: [
+          'const precios = [10, 20, 5];',
+          'let total = 0;',
+          'for (let i = 0; i < precios.length; i++) {',
+          '  total += precios[i];',
+          '}',
+          'console.log(total);'
+        ],
+        prompt: '¿Qué valor imprime console.log(total)?',
+        options: ['30', '35', '15', '0'],
+        answer: 1,
+        summaryTrace: 'total = 0 → suma cada precio (10+20+5) → 35',
+        steps: [
+          {
+            highlightLine: [2],
+            prompt: 'Para acumular una suma, ¿con qué valor arranca `total`?',
+            options: ['0', '10', 'undefined'],
+            correct: 0,
+            trace: 'total = 0 (acumulador inicial)',
+            hint: 'Un acumulador de suma siempre inicia en 0 para no alterar el resultado.'
+          },
+          {
+            highlightLine: [3, 4],
+            prompt: '¿Qué hace `total += precios[i]` en cada vuelta del ciclo?',
+            options: ['Reemplaza total por el precio', 'Suma el precio actual a total', 'Multiplica total por i'],
+            correct: 1,
+            trace: 'suma cada elemento: 0+10 → 10+20 → 30+5',
+            hint: '`+=` significa `total = total + precios[i]`.'
+          },
+          {
+            highlightLine: [6],
+            prompt: 'Al terminar las 3 vueltas, ¿cuál es el total final?',
+            options: ['35', '30'],
+            correct: 0,
+            trace: 'resultado final = 35',
+            hint: '10 + 20 es 30, y más 5 da 35.'
+          }
+        ]
+      },
+      {
+        id: 'log-2',
+        module: 'logica',
+        code: [
+          'let n = 12;',
+          'let valido = (n > 10) && (n % 2 === 0);',
+          'console.log(valido);'
+        ],
+        prompt: '¿Qué imprime `valido`?',
+        options: ['true', 'false', '12', '0'],
+        answer: 0,
+        summaryTrace: '12 > 10 (true) && 12%2===0 (true) → true',
+        steps: [
+          {
+            highlightLine: [1, 2],
+            prompt: 'Primera condición: ¿es `n > 10` verdadero con `n = 12`?',
+            options: ['Sí (true)', 'No (false)'],
+            correct: 0,
+            trace: '12 > 10 es true',
+            hint: '12 es mayor que 10.'
+          },
+          {
+            highlightLine: [2],
+            prompt: 'Segunda condición: `12 % 2` calcula el residuo de dividir 12 entre 2. ¿Cuánto da?',
+            options: ['0 (es par)', '6', '1'],
+            correct: 0,
+            trace: '12 % 2 === 0 es true',
+            hint: '12 es divisible exacto por 2, así que el residuo es 0.'
+          },
+          {
+            highlightLine: [2, 3],
+            prompt: 'Con `&&` (Y lógico), ¿qué resulta de `true && true`?',
+            options: ['true', 'false'],
+            correct: 0,
+            trace: 'true && true → true',
+            hint: '`&&` devuelve `true` cuando ambos lados son verdaderos.'
+          }
+        ]
+      },
+      {
+        id: 'log-3',
+        module: 'logica',
+        code: [
+          'let c = 3;',
+          'let pasos = 0;',
+          'while (c > 0) {',
+          '  pasos++;',
+          '  c--;',
+          '}',
+          'console.log(pasos);'
+        ],
+        prompt: '¿Cuántas veces se ejecuta el ciclo (`pasos`)?',
+        options: ['2', '3', '4', 'Infinito'],
+        answer: 1,
+        summaryTrace: 'c baja 3→2→1→0; frena en 0 → 3 pasos',
+        steps: [
+          {
+            highlightLine: [1, 3],
+            prompt: '¿Cuándo se detiene el ciclo `while (c > 0)`?',
+            options: ['Cuando c llega a 0', 'Cuando c llega a 1', 'Nunca'],
+            correct: 0,
+            trace: 'condición de parada: c === 0',
+            hint: 'Cuando `c` es 0, `0 > 0` es falso y sale del ciclo.'
+          },
+          {
+            highlightLine: [4, 5],
+            prompt: 'En cada vuelta, `c--` resta 1 y `pasos++` suma 1. Si `c` empieza en 3, ¿qué valores toma al entrar?',
+            options: ['3, 2, 1', '3, 2, 1, 0', '2, 1'],
+            correct: 0,
+            trace: 'entra con c = 3, 2, 1',
+            hint: 'Con c=0 ya no entra porque 0 no es mayor que 0.'
+          },
+          {
+            highlightLine: [7],
+            prompt: 'Entonces, ¿en qué valor queda `pasos` al salir?',
+            options: ['3', '0'],
+            correct: 0,
+            trace: 'pasos = 3',
+            hint: 'Se ejecutó 3 veces (una por cada valor: 3, 2 y 1).'
+          }
+        ]
+      },
+
+      // ===================== SQL (3) =====================
+      {
+        id: 'sql-1',
+        module: 'sql',
+        code: [
+          'SELECT ciudad, COUNT(*) AS total',
+          'FROM clientes',
+          'WHERE activo = 1',
+          'GROUP BY ciudad;'
+        ],
+        prompt: '¿Qué devuelve esta consulta SQL?',
+        options: [
+          'Todos los clientes ordenados por ciudad',
+          'Cantidad de clientes activos por cada ciudad',
+          'Solo la ciudad con más clientes',
+          'Error: WHERE no puede usarse con GROUP BY'
+        ],
+        answer: 1,
+        summaryTrace: 'filtra activos (WHERE) → agrupa por ciudad → cuenta cada grupo',
+        steps: [
+          {
+            highlightLine: [2, 3],
+            prompt: 'Primero, ¿qué filas conserva `WHERE activo = 1`?',
+            options: ['Solo clientes activos', 'Todos los clientes', 'Solo 1 cliente'],
+            correct: 0,
+            trace: 'filtra solo clientes activos',
+            hint: '`WHERE` filtra filas antes de agrupar.'
+          },
+          {
+            highlightLine: [4],
+            prompt: '¿Qué hace `GROUP BY ciudad` con esas filas?',
+            options: ['Crea un grupo por cada ciudad', 'Borra ciudades repetidas sin contar', 'Ordena alfabéticamente'],
+            correct: 0,
+            trace: 'agrupa filas por ciudad',
+            hint: '`GROUP BY` junta registros que comparten el mismo valor de `ciudad`.'
+          },
+          {
+            highlightLine: [1],
+            prompt: 'Por último, ¿qué calcula `COUNT(*)` sobre cada grupo?',
+            options: ['El número de clientes en esa ciudad', 'La suma de sus IDs'],
+            correct: 0,
+            trace: 'cuenta clientes activos por ciudad',
+            hint: '`COUNT(*)` cuenta cuántas filas hay dentro de cada grupo.'
+          }
+        ]
+      },
+      {
+        id: 'sql-2',
+        module: 'sql',
+        code: [
+          'SELECT u.nombre, p.monto',
+          'FROM usuarios u',
+          'INNER JOIN pedidos p',
+          '  ON u.id = p.usuario_id;'
+        ],
+        prompt: '¿Qué pasa con un usuario que NO tiene pedidos?',
+        options: [
+          'Aparece con monto NULL',
+          'No aparece en el resultado',
+          'Aparece con monto 0',
+          'Lanza un error SQL'
+        ],
+        answer: 1,
+        summaryTrace: 'INNER JOIN exige coincidencia en ambas tablas → sin pedido no sale',
+        steps: [
+          {
+            highlightLine: [2, 4],
+            prompt: '¿Cómo conecta la consulta `usuarios` con `pedidos`?',
+            options: ['Comparando u.id con p.usuario_id', 'Por el nombre del usuario'],
+            correct: 0,
+            trace: 'cruza u.id = p.usuario_id',
+            hint: 'La cláusula `ON` define las llaves que deben coincidir.'
+          },
+          {
+            highlightLine: [3],
+            prompt: '¿Qué regla aplica `INNER JOIN`?',
+            options: ['Solo devuelve filas con coincidencia en ambas tablas', 'Devuelve todos los usuarios siempre'],
+            correct: 0,
+            trace: 'INNER JOIN = intersección estricta',
+            hint: 'Para incluir usuarios sin pedidos se usaría `LEFT JOIN`.'
+          },
+          {
+            highlightLine: [1, 3],
+            prompt: 'Entonces, si un usuario no tiene filas en `pedidos`, ¿aparece?',
+            options: ['No aparece', 'Sí, con NULL'],
+            correct: 0,
+            trace: 'usuario sin pedidos queda excluido',
+            hint: 'Al no haber coincidencia en `p.usuario_id`, `INNER JOIN` lo descarta.'
+          }
+        ]
+      },
+      {
+        id: 'sql-3',
+        module: 'sql',
+        code: [
+          'UPDATE productos',
+          'SET precio = 0;'
+        ],
+        prompt: '¿Cuál es el efecto real de ejecutar esta sentencia?',
+        options: [
+          'Cambia el precio a 0 solo del primer producto',
+          'Cambia el precio a 0 de TODOS los productos de la tabla',
+          'No hace nada porque falta WHERE',
+          'Elimina la columna precio'
+        ],
+        answer: 1,
+        summaryTrace: 'UPDATE sin WHERE → afecta 100% de las filas',
+        steps: [
+          {
+            highlightLine: [1, 2],
+            prompt: '¿Qué columna y valor intenta modificar `SET precio = 0`?',
+            options: ['Pone precio en 0', 'Borra el registro'],
+            correct: 0,
+            trace: 'asigna precio = 0',
+            hint: '`SET` actualiza el valor de la columna indicada.'
+          },
+          {
+            highlightLine: [1, 2],
+            prompt: '¿Hay alguna cláusula `WHERE` filtrando qué filas actualizar?',
+            options: ['No hay WHERE', 'Sí, filtra el primero'],
+            correct: 0,
+            trace: 'sin cláusula WHERE',
+            hint: 'La consulta termina justo después de `SET precio = 0;`.'
+          },
+          {
+            highlightLine: [1],
+            prompt: 'En SQL, un `UPDATE` sin `WHERE` a cuántas filas afecta?',
+            options: ['A todas las filas de la tabla', 'A ninguna'],
+            correct: 0,
+            trace: 'sobrescribe TODOS los productos a 0',
+            hint: 'Sin filtro `WHERE`, el motor aplica el cambio a la tabla entera.'
+          }
+        ]
+      },
+
+      // ===================== BACKEND / APIs (3) =====================
+      {
+        id: 'be-1',
+        module: 'backend',
+        code: [
+          'async function getUser() {',
+          '  const res = await fetch("/api/user");',
+          '  const data = res.json();',
+          '  console.log(data.name);',
+          '}'
+        ],
+        prompt: '¿Por qué `data.name` imprime `undefined`?',
+        options: [
+          'Porque falta `await` en `res.json()`',
+          'Porque `fetch` no sirve para JSON',
+          'Porque `const` no puede guardar objetos',
+          'Porque la ruta debe empezar con http'
+        ],
+        answer: 0,
+        summaryTrace: 'res.json() devuelve Promise → sin await, data es Promise, no objeto',
+        steps: [
+          {
+            highlightLine: [2],
+            prompt: '`await fetch(...)` devuelve el objeto `Response`. ¿Ya contiene el JSON parseado?',
+            options: ['No, hay que leer el body con .json()', 'Sí, ya es un objeto JS'],
+            correct: 0,
+            trace: 'res es Response (body sin leer)',
+            hint: '`fetch` resuelve los headers primero; el cuerpo se lee aparte.'
+          },
+          {
+            highlightLine: [3],
+            prompt: '¿Qué tipo de valor retorna `res.json()`?',
+            options: ['Una Promesa (Promise)', 'Un string directo', 'Un número'],
+            correct: 0,
+            trace: 'res.json() retorna una Promise',
+            hint: 'Leer y parsear el cuerpo es asíncrono, por eso devuelve una Promesa.'
+          },
+          {
+            highlightLine: [3, 4],
+            prompt: 'Si no pones `await` antes de `res.json()`, ¿qué es `data`?',
+            options: ['Una Promise (sin .name)', 'El objeto usuario'],
+            correct: 0,
+            trace: 'falta await → data.name es undefined',
+            hint: 'Una Promise no tiene la propiedad `.name`.'
+          }
+        ]
+      },
+      {
+        id: 'be-2',
+        module: 'backend',
+        code: [
+          'function auth(req, res, next) {',
+          '  if (!req.headers.authorization) {',
+          '    return res.status(401).json({ err: "Sin token" });',
+          '  }',
+          '  next();',
+          '}'
+        ],
+        prompt: '¿Cuándo responde este middleware con `401`?',
+        options: [
+          'Cuando el servidor se cae',
+          'Cuando la petición llega sin cabecera de autorización',
+          'Cuando la ruta no existe',
+          'Siempre, incluso con token'
+        ],
+        answer: 1,
+        summaryTrace: 'sin header authorization → corta flujo con 401; si hay → next()',
+        steps: [
+          {
+            highlightLine: [2],
+            prompt: '¿Qué verifica `!req.headers.authorization`?',
+            options: ['Que NO venga el header de autorización', 'Que el usuario sea admin'],
+            correct: 0,
+            trace: 'verifica ausencia de token',
+            hint: 'El `!` niega el valor: es `true` si la cabecera falta o está vacía.'
+          },
+          {
+            highlightLine: [3],
+            prompt: '¿Qué significa el código HTTP `401`?',
+            options: ['No autenticado (falta credencial)', 'Recurso no encontrado', 'Error interno'],
+            correct: 0,
+            trace: '401 = Unauthorized (sin autenticar)',
+            hint: '404 es no encontrado y 500 es error del servidor; 401 es falta de autenticación.'
+          },
+          {
+            highlightLine: [3, 5],
+            prompt: 'Gracias al `return`, si falta el token, ¿se ejecuta `next()`?',
+            options: ['No, responde 401 y corta ahí', 'Sí, sigue al controlador'],
+            correct: 0,
+            trace: 'retorna 401 y bloquea el paso',
+            hint: '`return` detiene la función inmediatamente.'
+          }
+        ]
+      },
+      {
+        id: 'be-3',
+        module: 'backend',
+        code: [
+          'app.post("/tasks", (req, res) => {',
+          '  const { title } = req.body;',
+          '  if (!title) return res.status(400).end();',
+          '  res.status(201).json({ title });',
+          '});'
+        ],
+        prompt: 'Si el cliente envía `{}` (JSON vacío), ¿qué código HTTP recibe?',
+        options: ['200', '201', '400', '404'],
+        answer: 2,
+        summaryTrace: 'req.body = {} → title es undefined → !title es true → 400 Bad Request',
+        steps: [
+          {
+            highlightLine: [2],
+            prompt: 'Si `req.body` es `{}`, ¿qué valor toma `title` al desestructurar?',
+            options: ['undefined', '"" (string vacío)', 'null'],
+            correct: 0,
+            trace: 'title = undefined',
+            hint: 'Al extraer una propiedad que no existe en un objeto, resulta `undefined`.'
+          },
+          {
+            highlightLine: [3],
+            prompt: '¿Cómo evalúa `if (!title)` cuando `title` es `undefined`?',
+            options: ['true (entra al if)', 'false (lo salta)'],
+            correct: 0,
+            trace: '!undefined es true',
+            hint: '`undefined` es falsy, así que `!undefined` es `true`.'
+          },
+          {
+            highlightLine: [3, 4],
+            prompt: '¿Qué código HTTP devuelve esa línea?',
+            options: ['400 (Bad Request)', '201 (Created)'],
+            correct: 0,
+            trace: 'responde 400 y no llega al 201',
+            hint: '`400` indica que el cliente envió datos incompletos o inválidos.'
+          }
+        ]
+      },
+
+      // ===================== FRONTEND / WEB (3) =====================
+      {
+        id: 'fe-1',
+        module: 'frontend',
+        code: [
+          'const nums = [1, 2, 3, 4];',
+          'const res = nums',
+          '  .filter(n => n > 2)',
+          '  .map(n => n * 10);'
+        ],
+        prompt: '¿Qué contiene `res` al finalizar?',
+        options: ['[10, 20, 30, 40]', '[30, 40]', '[20, 30, 40]', '[3, 4]'],
+        answer: 1,
+        summaryTrace: 'filter(>2) → [3, 4] → map(*10) → [30, 40]',
+        steps: [
+          {
+            highlightLine: [1, 3],
+            prompt: 'Paso 1: `.filter(n => n > 2)` sobre `[1, 2, 3, 4]`. ¿Qué arreglo produce?',
+            options: ['[3, 4]', '[2, 3, 4]', '[1, 2]'],
+            correct: 0,
+            trace: 'filter(>2) → [3, 4]',
+            hint: 'Solo 3 y 4 son estrictamente mayores que 2.'
+          },
+          {
+            highlightLine: [4],
+            prompt: 'Paso 2: `.map(n => n * 10)` se aplica sobre `[3, 4]`. ¿Qué hace `.map()`?',
+            options: ['Transforma cada elemento', 'Elimina elementos'],
+            correct: 0,
+            trace: 'map(*10) multiplica cada uno por 10',
+            hint: '`.map()` devuelve un nuevo arreglo del mismo tamaño con los valores transformados.'
+          },
+          {
+            highlightLine: [2, 4],
+            prompt: '¿Cuál es el arreglo final en `res`?',
+            options: ['[30, 40]', '[3, 4]'],
+            correct: 0,
+            trace: 'res = [30, 40]',
+            hint: '3*10 = 30 y 4*10 = 40.'
+          }
+        ]
+      },
+      {
+        id: 'fe-2',
+        module: 'frontend',
+        code: [
+          'form.addEventListener("submit", (e) => {',
+          '  e.preventDefault();',
+          '  enviarDatos();',
+          '});'
+        ],
+        prompt: '¿Qué ocurriría si borramos la línea 2 (`e.preventDefault()`)?',
+        options: [
+          'El botón deja de funcionar',
+          'El navegador recarga la página al enviar',
+          'No se puede usar JavaScript en la página',
+          'Se borra el localStorage'
+        ],
+        answer: 1,
+        summaryTrace: 'submit nativo recarga la página → preventDefault() lo frena',
+        steps: [
+          {
+            highlightLine: [1],
+            prompt: '¿Cuál es el comportamiento nativo del navegador al hacer `submit` en un `<form>`?',
+            options: ['Enviar y recargar la página', 'No hacer nada'],
+            correct: 0,
+            trace: 'comportamiento nativo = recargar página',
+            hint: 'Por defecto HTML envía el formulario y refresca la URL.'
+          },
+          {
+            highlightLine: [2],
+            prompt: '¿Qué hace `e.preventDefault()` sobre ese comportamiento?',
+            options: ['Lo cancela para manejarlo con JS', 'Detiene `enviarDatos()`'],
+            correct: 0,
+            trace: 'preventDefault() cancela la recarga',
+            hint: 'Solo cancela la acción por defecto del navegador, no tu código JS.'
+          },
+          {
+            highlightLine: [2, 3],
+            prompt: 'Entonces, si quitas esa línea, ¿qué pasa al enviar?',
+            options: ['La página se recarga', 'Se bloquea el navegador'],
+            correct: 0,
+            trace: 'sin ella → recarga indeseada',
+            hint: 'Vuelve el comportamiento nativo de recarga.'
+          }
+        ]
+      },
+      {
+        id: 'fe-3',
+        module: 'frontend',
+        code: [
+          'const input = "<b>Hola</b>";',
+          'el.textContent = input;'
+        ],
+        prompt: '¿Qué verá el usuario en pantalla?',
+        options: [
+          'Hola (en negrita)',
+          '<b>Hola</b> (como texto literal)',
+          'Nada, da error',
+          'Hola (sin negrita)'
+        ],
+        answer: 1,
+        summaryTrace: 'textContent no interpreta HTML → muestra <b>Hola</b> literal (seguro)',
+        steps: [
+          {
+            highlightLine: [1],
+            prompt: '`input` contiene etiquetas `<b>`. ¿Qué propiedad interpreta etiquetas HTML?',
+            options: ['innerHTML', 'textContent'],
+            correct: 0,
+            trace: 'innerHTML renderiza etiquetas HTML',
+            hint: '`innerHTML` parsea HTML; `textContent` solo inserta texto plano.'
+          },
+          {
+            highlightLine: [2],
+            prompt: 'Como el código usa `textContent`, ¿cómo trata a `<b>Hola</b>`?',
+            options: ['Como texto plano literal', 'Como etiqueta de negrita'],
+            correct: 0,
+            trace: 'textContent escapa etiquetas (evita XSS)',
+            hint: '`textContent` nunca ejecuta ni renderiza HTML.'
+          },
+          {
+            highlightLine: [2],
+            prompt: '¿Qué aparece exactamente en pantalla?',
+            options: ['<b>Hola</b>', 'Hola en negrita'],
+            correct: 0,
+            trace: 'muestra "<b>Hola</b>" literal',
+            hint: 'Se ven los caracteres `<`, `b`, `>` tal cual.'
+          }
+        ]
+      },
+
+      // ===================== GIT / ÁGIL (3) =====================
+      {
+        id: 'git-1',
+        module: 'git',
+        code: [
+          '# Editas app.js',
+          'git add app.js',
+          'git commit -m "fix"',
+          'git push origin main'
+        ],
+        prompt: '¿Para qué sirve específicamente `git add app.js` en esta secuencia?',
+        options: [
+          'Sube el archivo directo a GitHub',
+          'Prepara el cambio en el área de staging para el próximo commit',
+          'Crea una nueva rama llamada app.js',
+          'Descarga cambios del equipo'
+        ],
+        answer: 1,
+        summaryTrace: 'add (staging) → commit (foto local) → push (sube al remoto)',
+        steps: [
+          {
+            highlightLine: [2],
+            prompt: 'Antes de confirmar con `commit`, ¿dónde coloca `git add` tus cambios?',
+            options: ['En el Staging Area (preparación)', 'En GitHub directo'],
+            correct: 0,
+            trace: 'git add → pasa al Staging Area',
+            hint: '`git add` selecciona qué cambios entrarán en la siguiente foto.'
+          },
+          {
+            highlightLine: [3],
+            prompt: '¿Qué hace `git commit` con lo que está en Staging?',
+            options: ['Guarda una versión en el historial local', 'Borra el archivo'],
+            correct: 0,
+            trace: 'git commit → guarda snapshot local',
+            hint: 'El commit solo guarda en tu máquina local.'
+          },
+          {
+            highlightLine: [4],
+            prompt: '¿Y cuál comando envía finalmente esos commits al repositorio remoto?',
+            options: ['git push', 'git add'],
+            correct: 0,
+            trace: 'git push → envía commits al remoto',
+            hint: '`push` empuja tus commits locales hacia `origin`.'
+          }
+        ]
+      },
+      {
+        id: 'git-2',
+        module: 'git',
+        code: [
+          'git checkout -b feat/login',
+          '# trabajas y haces commit',
+          'git checkout main',
+          'git merge feat/login'
+        ],
+        prompt: '¿Qué logra la línea 4 (`git merge feat/login`) estando en `main`?',
+        options: [
+          'Borra la rama main',
+          'Trae los commits de feat/login hacia main',
+          'Crea otra rama llamada merge',
+          'Deshace tus commits de login'
+        ],
+        answer: 1,
+        summaryTrace: 'creas rama (-b) → vuelves a main → merge absorbe feat/login en main',
+        steps: [
+          {
+            highlightLine: [1],
+            prompt: '¿Qué hace `git checkout -b feat/login`?',
+            options: ['Crea la rama y te mueve a ella', 'Solo cambia a una rama existente'],
+            correct: 0,
+            trace: 'crea y entra a feat/login',
+            hint: 'La bandera `-b` significa crear nueva rama (branch).'
+          },
+          {
+            highlightLine: [3],
+            prompt: 'En la línea 3, ¿en qué rama quedas parado antes del merge?',
+            options: ['main', 'feat/login'],
+            correct: 0,
+            trace: 'rama activa actual = main',
+            hint: 'Siempre te paras en la rama destino antes de fusionar.'
+          },
+          {
+            highlightLine: [4],
+            prompt: 'Al ejecutar `git merge feat/login` desde `main`, ¿qué ocurre?',
+            options: ['main incorpora los cambios de feat/login', 'feat/login se borra sin guardar'],
+            correct: 0,
+            trace: 'main recibe los commits de feat/login',
+            hint: '`merge` fusiona la rama indicada dentro de tu rama actual.'
+          }
+        ]
+      },
+      {
+        id: 'git-3',
+        module: 'git',
+        code: [
+          'Columna "En Progreso" (WIP límite: 2)',
+          '- Tarea A (Ana)',
+          '- Tarea B (Luis)',
+          '- Tarea C (Luis intenta moverla aquí)'
+        ],
+        prompt: 'Según Kanban, ¿qué debe hacer Luis antes de tomar la Tarea C?',
+        options: [
+          'Mover la Tarea C igual e ignorar el límite',
+          'Terminar o desbloquear una tarea en progreso primero',
+          'Esperar al siguiente Sprint de 2 semanas',
+          'Borrar la Tarea A'
+        ],
+        answer: 1,
+        summaryTrace: 'WIP lleno (2/2) → no iniciar nueva tarea → terminar lo empezado',
+        steps: [
+          {
+            highlightLine: [1],
+            prompt: '¿Qué significa `WIP límite: 2` en un tablero Kanban?',
+            options: ['Máximo 2 tareas simultáneas en esa columna', 'Mínimo 2 personas por tarea'],
+            correct: 0,
+            trace: 'WIP = límite de trabajo en progreso (2)',
+            hint: 'WIP = Work In Progress.'
+          },
+          {
+            highlightLine: [2, 3],
+            prompt: '¿Cuántas tareas hay actualmente en progreso?',
+            options: ['2 (límite lleno)', '1 (hay espacio)'],
+            correct: 0,
+            trace: 'capacidad actual 2/2 (lleno)',
+            hint: 'Están Tarea A y Tarea B.'
+          },
+          {
+            highlightLine: [4],
+            prompt: 'Para evitar cuellos de botella, ¿cuál es la regla de Kanban?',
+            options: ['Dejar de empezar y empezar a terminar', 'Abrir todas las tareas posibles'],
+            correct: 0,
+            trace: 'terminar A o B antes de iniciar C',
+            hint: 'Respetar el WIP evita saturación y acelera entregas.'
+          }
+        ]
+      },
+
+      // ===================== JAVA / FLUJO (5) =====================
+      {
+        id: 'java-1',
+        module: 'java',
+        code: [
+          'List<Map<String, Object>> inventario = new ArrayList<>();',
+          '// ... dentro de case 1:',
+          'Map<String, Object> prenda = new HashMap<>();',
+          'prenda.put("nombre", nombre);',
+          'prenda.put("precio", precio);',
+          'System.out.println("Registrada: " + prenda);'
+        ],
+        prompt: 'Si el código queda así, ¿qué pasa al volver al menú después de registrar?',
+        options: [
+          'La prenda queda guardada automáticamente en inventario',
+          'La prenda solo se imprime y se pierde al terminar el case 1',
+          'El Map se convierte en ArrayList solo',
+          'Java lanza NullPointerException en la línea 3'
+        ],
+        answer: 1,
+        summaryTrace: 'falta inventario.add(prenda) → sin .add() la prenda muere al salir del case',
+        steps: [
+          {
+            highlightLine: [1],
+            prompt: '¿Por qué `inventario` se declara fuera del `do-while` del menú?',
+            options: [
+              'Para que conserve los datos entre vueltas del menú (estado compartido)',
+              'Para que se borre en cada opción'
+            ],
+            correct: 0,
+            trace: 'inventario vive fuera del bucle = "BD" en memoria',
+            hint: 'Si declaras la lista dentro del bucle, se reinicia vacía en cada iteración.'
+          },
+          {
+            highlightLine: [3, 4, 5],
+            prompt: '¿Qué representa `prenda` (`Map<String, Object>`)?',
+            options: [
+              'Un registro individual con sus campos clave-valor',
+              'Toda la base de datos completa'
+            ],
+            correct: 0,
+            trace: 'prenda = 1 fila/registro {nombre, precio}',
+            hint: 'Cada Map es una prenda; la List guarda todas las prendas.'
+          },
+          {
+            highlightLine: [6],
+            prompt: '¿Qué línea falta antes o después de imprimir para persistirla?',
+            options: ['inventario.add(prenda);', 'inventario = new ArrayList<>();'],
+            correct: 0,
+            trace: 'inventario.add(prenda) conecta Opción 1 con la lista compartida',
+            hint: '`.add(elemento)` agrega el Map a la lista compartida.'
+          }
+        ]
+      },
+      {
+        id: 'java-2',
+        module: 'java',
+        code: [
+          'case 2:',
+          '  List<Map<String, Object>> inv = new ArrayList<>();',
+          '  inv.add(Map.of("nombre", "Camisa", "precio", 50000));',
+          '  inv.add(Map.of("nombre", "Pantalón", "precio", 80000));',
+          '  for (Map<String, Object> p : inv) {',
+          '    System.out.println(p);',
+          '  }',
+          '  break;'
+        ],
+        prompt: 'El usuario registró "Chaqueta" en Opción 1 y entra a Opción 2. ¿Qué ve?',
+        options: [
+          'Ve Camisa, Pantalón y Chaqueta',
+          'Solo ve Camisa y Pantalón (datos quemados); ignora lo que registró',
+          'Ve una lista vacía',
+          'El programa se cierra'
+        ],
+        answer: 1,
+        summaryTrace: 'new ArrayList<>() en case 2 recrea datos fijos → debe recorrer inventario compartido',
+        steps: [
+          {
+            highlightLine: [2, 3, 4],
+            prompt: '¿Cuál es el error de diseño en las líneas 2 a 4?',
+            options: [
+              'Crea una lista nueva con datos fijos cada vez que entra a Opción 2',
+              'Usar un ciclo for-each para imprimir'
+            ],
+            correct: 0,
+            trace: 'recrear inv desconecta Opción 2 de Opción 1',
+            hint: 'Opción 2 debe leer de la lista compartida `inventario`, no inventar una nueva.'
+          },
+          {
+            highlightLine: [5, 6, 7],
+            prompt: 'Si usas el `inventario` compartido y está vacío, ¿qué conviene mostrar?',
+            options: [
+              'Un mensaje claro: "No hay prendas registradas aún"',
+              'Insertar 2 prendas falsas para que no se vea vacío'
+            ],
+            correct: 0,
+            trace: 'if (inventario.isEmpty()) → avisar al usuario',
+            hint: 'La UI/consola debe reflejar el estado real de los datos.'
+          },
+          {
+            highlightLine: [1, 5],
+            prompt: '¿Qué debe recorrer el `for` en `case 2`?',
+            options: ['inventario (la lista compartida)', 'Una lista local nueva'],
+            correct: 0,
+            trace: 'for (Map<String, Object> p : inventario)',
+            hint: 'Misma fuente de verdad para escribir (case 1) y leer (case 2).'
+          }
+        ]
+      },
+      {
+        id: 'java-3',
+        module: 'java',
+        code: [
+          'int opcion = 0;',
+          'do {',
+          '  System.out.println("1. Registrar | 2. Listar | 3. Salir");',
+          '  opcion = sc.nextInt();',
+          '  // switch(opcion) ...',
+          '} while (opcion != 4);'
+        ],
+        prompt: 'El usuario digita `3` para salir del menú. ¿Qué ocurre?',
+        options: [
+          'El menú termina correctamente',
+          'El ciclo sigue repitiéndose porque 3 != 4 es true',
+          'Java ajusta el 4 a 3 automáticamente',
+          'Lanza ArithmeticException'
+        ],
+        answer: 1,
+        summaryTrace: 'menú llega hasta 3 pero while valida != 4 → nunca sale con 3',
+        steps: [
+          {
+            highlightLine: [3, 4],
+            prompt: 'Según el texto del menú, ¿cuál es el número asignado a "Salir"?',
+            options: ['3', '4'],
+            correct: 0,
+            trace: 'opción de salida en menú = 3',
+            hint: 'Lee la línea 3: `3. Salir`.'
+          },
+          {
+            highlightLine: [6],
+            prompt: 'Con `opcion = 3`, ¿qué devuelve `opcion != 4`?',
+            options: ['true (sigue en el bucle)', 'false (sale del bucle)'],
+            correct: 0,
+            trace: '3 != 4 es true → bucle infinito al elegir 3',
+            hint: 'Un `do-while` se repite mientras la condición sea `true`.'
+          },
+          {
+            highlightLine: [6],
+            prompt: '¿Cómo debe quedar la condición de salida?',
+            options: ['while (opcion != 3);', 'while (opcion == 3);'],
+            correct: 0,
+            trace: 'while (opcion != 3) → repite mientras NO elija salir',
+            hint: 'Si elige 3, `3 != 3` es `false` y el bucle termina.'
+          }
+        ]
+      },
+      {
+        id: 'java-4',
+        module: 'java',
+        code: [
+          'while (true) {',
+          '  if (autenticar(sc)) {',
+          '    mostrarMenu(sc, inventario); // tiene case 3: break;',
+          '  }',
+          '}'
+        ],
+        prompt: 'El usuario elige `3. Salir` dentro de `mostrarMenu`. ¿Qué hace el programa?',
+        options: [
+          'Termina la aplicación por completo',
+          'Rompe solo el menú interno y vuelve a pedir login en bucle infinito',
+          'Guarda el inventario en disco y cierra',
+          'No compila por usar while(true)'
+        ],
+        answer: 1,
+        summaryTrace: 'break interno solo cierra mostrarMenu → while(true) vuelve al login sin salida real',
+        steps: [
+          {
+            highlightLine: [3],
+            prompt: 'Cuando `mostrarMenu` termina su `do-while`, ¿a dónde regresa el flujo?',
+            options: [
+              'Al `while (true)` externo que vuelve a llamar `autenticar(sc)`',
+              'Al final del método `main`'
+            ],
+            correct: 0,
+            trace: 'retorna al while(true) del login',
+            hint: 'Un `break` o fin de método interno no detiene un `while(true)` externo.'
+          },
+          {
+            highlightLine: [1, 3],
+            prompt: '¿Cómo conectas el menú con el ciclo de vida completo de la app?',
+            options: [
+              'Usar `boolean appActiva = true;` y que el menú pueda ponerla en `false` (o retornar `false`)',
+              'Poner otro `while(true)` adentro'
+            ],
+            correct: 0,
+            trace: 'boolean appActiva controla el ciclo principal',
+            hint: 'El bucle principal debe tener una condición real de término.'
+          },
+          {
+            highlightLine: [2, 3],
+            prompt: '¿Qué mejora además el menú si quieres soportar ambas cosas?',
+            options: [
+              'Separar "3. Cerrar sesión" (vuelve al login) y "4. Salir del programa" (termina app)',
+              'Quitar el login por completo'
+            ],
+            correct: 0,
+            trace: 'cerrar sesión ≠ salir de la aplicación',
+            hint: 'Así el usuario tiene control total del ciclo de vida.'
+          }
+        ]
+      },
+      {
+        id: 'java-5',
+        module: 'java',
+        code: [
+          'try {',
+          '  System.out.print("Elige una opción: ");',
+          '  opcion = sc.nextInt();',
+          '} catch (Exception e) {',
+          '  throw new RuntimeException(e);',
+          '}'
+        ],
+        prompt: 'El usuario escribe `"hola"` en vez de un número. ¿Qué pasa?',
+        options: [
+          'Muestra un aviso y le deja reintentar',
+          'Lanza RuntimeException y tumba todo el programa',
+          'Convierte "hola" en 0 automáticamente',
+          'El try-catch ignora el error en silencio'
+        ],
+        answer: 1,
+        summaryTrace: 'throw new RuntimeException(e) tumba la app → debe avisar, limpiar Scanner y reintentar',
+        steps: [
+          {
+            highlightLine: [3],
+            prompt: '¿Qué ocurre en `sc.nextInt()` si el usuario escribe texto como `"hola"`?',
+            options: [
+              'Lanza `InputMismatchException` y salta al bloque `catch`',
+              'Devuelve -1'
+            ],
+            correct: 0,
+            trace: 'sc.nextInt() falla con InputMismatchException',
+            hint: '`nextInt()` espera dígitos válidos.'
+          },
+          {
+            highlightLine: [4, 5],
+            prompt: '¿Por qué `throw new RuntimeException(e);` es un problema aquí?',
+            options: [
+              'Porque en vez de manejar el error, lo relanza y cierra el programa con crash',
+              'Porque `RuntimeException` no existe en Java'
+            ],
+            correct: 0,
+            trace: 'relanzar rompe el flujo en vez de recuperarse',
+            hint: 'En una app interactiva, un error de digitación del usuario no debe matar el programa.'
+          },
+          {
+            highlightLine: [4, 5],
+            prompt: '¿Qué dos cosas debe hacer el `catch` para que el menú siga vivo?',
+            options: [
+              'Mostrar `"Ingresa un número válido"` y limpiar el buffer con `sc.nextLine();`',
+              'Solo imprimir `e.printStackTrace()` sin limpiar el Scanner'
+            ],
+            correct: 0,
+            trace: 'avisar + sc.nextLine() limpia el token inválido del Scanner',
+            hint: 'Si no llamas `sc.nextLine()`, `"hola"` queda atascado en el Scanner y genera un bucle infinito.'
+          }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * PERSISTENCIA LOCAL (localStorage) & TEMA
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'skillcheck_brain_v2';
+    const THEME_KEY = 'skillcheck_theme';
+
+    function loadSaved() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return {
+          guidedIds: Array.isArray(raw?.guidedIds) ? raw.guidedIds : [],
+          lastResults: raw?.lastResults && typeof raw.lastResults === 'object' ? raw.lastResults : {}
+        };
+      } catch {
+        return { guidedIds: [], lastResults: {} };
+      }
+    }
+
+    function savePersisted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          guidedIds: Array.from(savedGuided),
+          lastResults: state.results && Object.keys(state.results).length ? state.results : lastResults
+        }));
+      } catch {}
+    }
+
+    const savedData = loadSaved();
+    let savedGuided = new Set(savedData.guidedIds);
+    let lastResults = savedData.lastResults;
+    let selectedModule = 'all';
+    let activeTab = 'inicio';
+
+    // Estado de sesión activa
+    let state = {
+      active: false,
+      queue: [],
+      idx: 0,
+      phase: 'question', // 'question' | 'feedback_ok' | 'feedback_err' | 'guide' | 'guide_done'
+      chosen: null,
+      guideStep: 0,
+      guideTraces: [],
+      guideHint: null,
+      guideWrongIdx: null,
+      results: {}
+    };
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem(THEME_KEY, theme); } catch {}
+    }
+
+    (function initTheme() {
+      try {
+        const t = localStorage.getItem(THEME_KEY);
+        if (t === 'dark' || t === 'light') applyTheme(t);
+      } catch {}
+    })();
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function esc(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function modLabel(id) {
+      return MODULES.find(m => m.id === id)?.label || id;
+    }
+
+    /**
+     * ============================================================================
+     * NAVEGACIÓN LIQUID GLASS (3 PESTAÑAS)
+     * ============================================================================
+     */
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tabbar .tab').forEach(btn => {
+        btn.classList.toggle('on', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.panel').forEach(p => {
+        p.classList.toggle('active', p.id === `panel-${tabId}`);
+      });
+      render();
+    }
+
+    document.querySelectorAll('.tabbar .tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    /**
+     * ============================================================================
+     * ACCIONES DE FLUJO (MODO CEREBRO)
+     * ============================================================================
+     */
+    function selectModule(id) {
+      selectedModule = id;
+      render();
+    }
+
+    function startSession(onlyGuided = false, customIds = null) {
+      let pool = CHALLENGES;
+      if (customIds) {
+        pool = CHALLENGES.filter(c => customIds.includes(c.id));
+      } else if (onlyGuided) {
+        pool = CHALLENGES.filter(c => savedGuided.has(c.id));
+      } else if (selectedModule !== 'all') {
+        pool = CHALLENGES.filter(c => c.module === selectedModule);
+      }
+      if (!pool.length) return;
+
+      state = {
+        active: true,
+        queue: shuffle(pool).map(q => ({ q, isColdRetry: false, reinserted: false })),
+        idx: 0,
+        phase: 'question',
+        chosen: null,
+        guideStep: 0,
+        guideTraces: [],
+        guideHint: null,
+        guideWrongIdx: null,
+        results: {}
+      };
+      switchTab('entreno');
+    }
+
+    function currentItem() {
+      return state.queue[state.idx];
+    }
+
+    function ensureResult(q) {
+      if (!state.results[q.id]) {
+        state.results[q.id] = { module: q.module, usedGuide: false, solvedCold: false };
+      }
+      return state.results[q.id];
+    }
+
+    function answerQuestion(optIdx) {
+      if (state.phase !== 'question') return;
+      const item = currentItem();
+      const q = item.q;
+      const res = ensureResult(q);
+      state.chosen = optIdx;
+
+      if (optIdx === q.answer) {
+        state.phase = 'feedback_ok';
+        if (!res.usedGuide && !item.isColdRetry) {
+          res.solvedCold = true;
+        }
+        if (!res.usedGuide || item.isColdRetry) {
+          savedGuided.delete(q.id);
+        }
+        if (res.usedGuide && !item.isColdRetry && !item.reinserted) {
+          item.reinserted = true;
+          const pos = Math.min(state.idx + 4, state.queue.length);
+          state.queue.splice(pos, 0, { q, isColdRetry: true, reinserted: true });
+        }
+      } else {
+        state.phase = 'feedback_err';
+        res.usedGuide = true;
+        savedGuided.add(q.id);
+        if (!item.reinserted) {
+          item.reinserted = true;
+          const pos = Math.min(state.idx + 3, state.queue.length);
+          state.queue.splice(pos, 0, { q, isColdRetry: true, reinserted: true });
+        }
+      }
+      lastResults = { ...state.results };
+      savePersisted();
+      render();
+    }
+
+    function enterGuide() {
+      const item = currentItem();
+      const q = item.q;
+      const res = ensureResult(q);
+      res.usedGuide = true;
+      savedGuided.add(q.id);
+      lastResults = { ...state.results };
+      savePersisted();
+
+      state.phase = 'guide';
+      state.guideStep = 0;
+      state.guideTraces = [];
+      state.guideHint = null;
+      state.guideWrongIdx = null;
+      render();
+    }
+
+    function answerGuideStep(optIdx) {
+      if (state.phase !== 'guide') return;
+      const q = currentItem().q;
+      const step = q.steps[state.guideStep];
+
+      if (optIdx === step.correct) {
+        state.guideTraces.push(step.trace);
+        state.guideHint = null;
+        state.guideWrongIdx = null;
+        if (state.guideStep + 1 < q.steps.length) {
+          state.guideStep++;
+        } else {
+          state.phase = 'guide_done';
+        }
+      } else {
+        state.guideWrongIdx = optIdx;
+        state.guideHint = step.hint;
+      }
+      render();
+    }
+
+    function returnToQuestion() {
+      state.phase = 'question';
+      state.chosen = null;
+      render();
+    }
+
+    function nextChallenge() {
+      state.idx++;
+      if (state.idx >= state.queue.length) {
+        state.active = false;
+        lastResults = { ...state.results };
+        savePersisted();
+        switchTab('progreso');
+      } else {
+        state.phase = 'question';
+        state.chosen = null;
+        render();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * RENDERIZADO EDITORIAL (ANIMUS EDITORIAL UI)
+     * ============================================================================
+     */
+    function renderCode(lines, highlightLines = []) {
+      const hlSet = new Set(highlightLines);
+      return `
+        <div class="code-box" data-cid="sc-code-block">
+          ${lines.map((line, i) => `
+            <div class="code-line ${hlSet.has(i + 1) ? 'hl' : ''}">
+              <span class="code-num">${i + 1}</span>
+              <span class="code-text">${esc(line)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderInicio() {
+      const guidedCount = savedGuided.size;
+      const poolCount = selectedModule === 'all'
+        ? CHALLENGES.length
+        : CHALLENGES.filter(c => c.module === selectedModule).length;
+
+      const badgeCls = guidedCount > 0 ? 'amber' : 'green';
+      const badgeTxt = guidedCount > 0 ? `${guidedCount} guiadas` : 'Listo';
+
+      return `
+        <div class="card hero-row" data-cid="sc-hero-inicio">
+          <span class="account-hero-amt num">${poolCount}</span>
+          <span class="badge ${badgeCls}"><span class="dot"></span>${badgeTxt}</span>
+        </div>
+
+        <div class="card" data-cid="sc-module-selector">
+          <div class="pill-grid">
+            ${MODULES.map(m => `
+              <button class="pill ${selectedModule === m.id ? 'active' : ''}" onclick="selectModule('${m.id}')">
+                ${m.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <button class="btn-primary" onclick="startSession(false)" data-cid="sc-btn-start">
+            Iniciar <span class="kbd">↵</span>
+          </button>
+
+          ${guidedCount > 0 ? `
+            <button class="btn-amber" onclick="startSession(true)" data-cid="sc-btn-review-guided">
+              Repasar Guiadas (${guidedCount})
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderEntreno() {
+      if (!state.active || !currentItem()) {
+        return `
+          <div class="card hero-row" data-cid="sc-hero-entreno-idle">
+            <span class="account-hero-amt num">0/0</span>
+            <span class="badge amber"><span class="dot"></span>Sin sesión</span>
+          </div>
+          <div class="card" data-cid="sc-entreno-empty">
+            <div class="empty-state">
+              <span>Selecciona un módulo en Inicio o arranca una sesión rápida.</span>
+              <button class="btn-primary" onclick="startSession(false)">
+                Iniciar (${modLabel(selectedModule)}) <span class="kbd">↵</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const item = currentItem();
+      const q = item.q;
+      const pct = Math.round((state.idx / state.queue.length) * 100);
+      const isGuide = state.phase === 'guide' || state.phase === 'guide_done';
+
+      let hlLines = [];
+      if (state.phase === 'guide') {
+        hlLines = q.steps[state.guideStep].highlightLine || [];
+      } else if (state.phase === 'guide_done') {
+        hlLines = q.steps.flatMap(s => s.highlightLine || []);
+      }
+
+      let bodyHtml = '';
+
+      if (state.phase === 'question' || state.phase === 'feedback_ok' || state.phase === 'feedback_err') {
+        const locked = state.phase !== 'question';
+        bodyHtml = `
+          <div class="prompt" data-cid="sc-prompt">${esc(q.prompt)}</div>
+          <div class="options" data-cid="sc-options">
+            ${q.options.map((opt, i) => {
+              let cls = '';
+              if (locked) {
+                if (i === q.answer) cls = 'correct';
+                else if (i === state.chosen) cls = 'wrong';
+              }
+              return `
+                <button class="opt-btn ${cls}" ${locked ? 'disabled' : ''} onclick="answerQuestion(${i})">
+                  <span class="kbd">${i + 1}</span>
+                  <span>${esc(opt)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${state.phase === 'question' ? `
+            <div class="idk-row">
+              <button class="idk-btn" onclick="enterGuide()" data-cid="sc-btn-idk">
+                <span class="kbd">0</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>No sé</span>
+              </button>
+            </div>
+          ` : ''}
+
+          ${state.phase === 'feedback_ok' ? `
+            <div class="feedback-bar" data-cid="sc-feedback-ok">
+              <span class="fb-status ok">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Correcto
+              </span>
+              <div class="fb-actions">
+                <button class="btn-primary" onclick="nextChallenge()">
+                  Continuar <span class="kbd">↵</span>
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${state.phase === 'feedback_err' ? `
+            <div class="feedback-bar" data-cid="sc-feedback-err">
+              <span class="fb-status err">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Incorrecto
+              </span>
+              <div class="fb-actions">
+                <button class="btn-amber" onclick="enterGuide()">
+                  <span class="kbd">0</span> Desglosar
+                </button>
+                <button class="btn-ghost" onclick="nextChallenge()">
+                  Seguir <span class="kbd">↵</span>
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        `;
+      } else if (state.phase === 'guide') {
+        const step = q.steps[state.guideStep];
+        bodyHtml = `
+          <div class="guide-header" data-cid="sc-guide-header">
+            <span>MODO CEREBRO · PASO ${state.guideStep + 1}/${q.steps.length}</span>
+            <span>Traza mental</span>
+          </div>
+
+          ${state.guideTraces.length > 0 ? `
+            <div class="trace-box" data-cid="sc-trace-box">
+              ${state.guideTraces.map((t, i) => `
+                <div class="trace-item">
+                  <span class="trace-idx">${i + 1}.</span>
+                  <span>${esc(t)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="prompt" data-cid="sc-guide-prompt">${esc(step.prompt)}</div>
+
+          ${state.guideHint ? `<div class="hint-bar" data-cid="sc-guide-hint">${esc(state.guideHint)}</div>` : ''}
+
+          <div class="options" data-cid="sc-guide-options">
+            ${step.options.map((opt, i) => `
+              <button class="opt-btn guide-hover ${state.guideWrongIdx === i ? 'wrong' : ''}" onclick="answerGuideStep(${i})">
+                <span class="kbd">${i + 1}</span>
+                <span>${esc(opt)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.phase === 'guide_done') {
+        bodyHtml = `
+          <div class="guide-header" data-cid="sc-guide-done-header">
+            <span>TRAZA MENTAL COMPLETA</span>
+            <span>Listo para resolver</span>
+          </div>
+
+          <div class="trace-box" data-cid="sc-trace-done-box">
+            ${state.guideTraces.map((t, i) => `
+              <div class="trace-item">
+                <span class="trace-idx">${i + 1}.</span>
+                <span>${esc(t)}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <button class="btn-amber" onclick="returnToQuestion()" data-cid="sc-btn-return-question">
+            Volver al reto <span class="kbd">↵</span>
+          </button>
+        `;
+      }
+
+      return `
+        <div class="session-meta" data-cid="sc-session-meta">
+          <div class="session-left">
+            <span class="badge ${item.isColdRetry ? 'green' : 'amber'}" style="background:var(--pill-bg);color:var(--text);">
+              ${modLabel(q.module)}
+            </span>
+            ${item.isColdRetry ? '<span class="badge green"><span class="dot"></span>Validación en frío</span>' : ''}
+          </div>
+          <span class="num">${state.idx + 1}/${state.queue.length}</span>
+        </div>
+
+        <div class="progress-track" data-cid="sc-progress-track">
+          <div class="progress-fill ${isGuide ? 'amber' : ''}" style="width:${pct}%"></div>
+        </div>
+
+        <div class="card card-stack ${isGuide ? 'guide-mode' : ''}" data-cid="sc-challenge-card">
+          ${renderCode(q.code, hlLines)}
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    function renderProgreso() {
+      const resultsObj = Object.keys(state.results).length ? state.results : lastResults;
+      const entries = Object.entries(resultsObj);
+      const byMod = {};
+      let totalCold = 0;
+
+      entries.forEach(([, r]) => {
+        if (!byMod[r.module]) byMod[r.module] = { cold: 0, guided: 0, total: 0 };
+        byMod[r.module].total++;
+        if (r.solvedCold) {
+          byMod[r.module].cold++;
+          totalCold++;
+        } else {
+          byMod[r.module].guided++;
+        }
+      });
+
+      const guidedList = CHALLENGES.filter(c => savedGuided.has(c.id));
+      const guidedIds = guidedList.map(q => q.id);
+      const globalPct = entries.length ? Math.round((totalCold / entries.length) * 100) : 0;
+      const heroBadgeCls = entries.length === 0 ? 'amber' : (globalPct >= 70 ? 'green' : 'amber');
+      const heroBadgeTxt = entries.length === 0 ? 'Sin historial' : `${totalCold}/${entries.length} en frío`;
+
+      return `
+        <div class="card hero-row" data-cid="sc-hero-progreso">
+          <span class="account-hero-amt num">${globalPct}%</span>
+          <span class="badge ${heroBadgeCls}"><span class="dot"></span>${heroBadgeTxt}</span>
+        </div>
+
+        ${entries.length > 0 ? `
+          <div class="card card-stack" data-cid="sc-diag-bars">
+            <div class="legend">
+              <span class="legend-item"><span class="dot" style="background:var(--green)"></span>En frío</span>
+              <span class="legend-item"><span class="dot" style="background:var(--amber)"></span>Guiado</span>
+            </div>
+            <div class="summary-bars">
+              ${Object.entries(byMod).map(([modId, st]) => {
+                const coldPct = Math.round((st.cold / st.total) * 100);
+                const guidedPct = Math.round((st.guided / st.total) * 100);
+                return `
+                  <div class="bar-row">
+                    <div class="bar-meta">
+                      <span>${modLabel(modId)}</span>
+                      <span>${coldPct}% · ${st.cold}/${st.total}</span>
+                    </div>
+                    <div class="bar-track">
+                      <div class="bar-cold" style="width:${coldPct}%"></div>
+                      <div class="bar-guided" style="width:${guidedPct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${guidedList.length > 0 ? `
+          <div class="card" data-cid="sc-guided-list">
+            ${guidedList.map(q => `
+              <div class="proj-row" data-cid="sc-guided-${q.id}">
+                <div class="proj-info">
+                  <div class="proj-title">${esc(q.prompt)}</div>
+                  <div class="proj-sub">${esc(q.summaryTrace)}</div>
+                </div>
+                <span class="badge amber"><span class="dot"></span>${modLabel(q.module)}</span>
+              </div>
+            `).join('')}
+            <button class="btn-amber" onclick="startSession(false, ${JSON.stringify(guidedIds).replace(/"/g, '&quot;')})" data-cid="sc-btn-reeval">
+              Re-evaluar guiados (${guidedList.length})
+            </button>
+          </div>
+        ` : `
+          <div class="card" data-cid="sc-guided-empty">
+            <div class="empty-state">
+              <span>Sin retos pendientes en Modo Cerebro.</span>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function render() {
+      const pInicio = document.getElementById('panel-inicio');
+      const pEntreno = document.getElementById('panel-entreno');
+      const pProgreso = document.getElementById('panel-progreso');
+      if (activeTab === 'inicio') pInicio.innerHTML = renderInicio();
+      else if (activeTab === 'entreno') pEntreno.innerHTML = renderEntreno();
+      else pProgreso.innerHTML = renderProgreso();
+    }
+
+    /**
+     * ============================================================================
+     * MENÚ ⋯ & INSPECTOR QUIRÚRGICO (data-cid) — ANIMUS KIT CORE
+     * ============================================================================
+     */
+    const moreBtn = document.getElementById('moreMenuBtn');
+    const moreDropdown = document.getElementById('moreDropdown');
+
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      moreDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.more-menu-wrap')) {
+        moreDropdown.classList.remove('open');
+      }
+    });
+
+    document.getElementById('menuToggleTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      moreDropdown.classList.remove('open');
+      showToast(next === 'dark' ? 'Tema oscuro' : 'Tema claro');
+    });
+
+    document.getElementById('menuResetProgress').addEventListener('click', () => {
+      savedGuided.clear();
+      lastResults = {};
+      state.results = {};
+      state.active = false;
+      savePersisted();
+      moreDropdown.classList.remove('open');
+      showToast('Progreso reiniciado');
+      render();
+    });
+
+    // Inspector Quirúrgico Humano ↔ Agente (animus-kit/ui-html/core/inspector-cid.js)
+    (function initCidInspector({ buttonId = 'inspectBtn', statusId = 'inspectStatus' } = {}) {
+      let active = false;
+      let list = [];
+
+      function cidCount(el) {
+        const txt = (el.textContent || '').replace(/\s+/g, '');
+        const svgs = el.querySelectorAll ? el.querySelectorAll('svg').length : 0;
+        return txt.length + svgs;
+      }
+
+      function clearOutlines() {
+        list.forEach(item => { if (item.el && item.el.style) item.el.style.outline = ''; });
+        list = [];
+      }
+
+      function onClick(ev) {
+        if (ev.target.closest('#' + buttonId) || ev.target.closest('.tab[data-tab]')) return;
+        const comp = ev.target.closest('[data-cid]');
+        if (!comp) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const cid = comp.getAttribute('data-cid');
+        const summary = `${cid} · ${cidCount(comp)} elementos`;
+        const st = document.getElementById(statusId);
+
+        if (ev.ctrlKey || ev.metaKey) {
+          const idx = list.findIndex(x => x.cid === cid);
+          if (idx >= 0) {
+            comp.style.outline = '';
+            list.splice(idx, 1);
+          } else {
+            comp.style.outline = '2px solid #1E9E6A';
+            list.push({ cid, summary, el: comp });
+          }
+          const joined = list.map(x => x.summary).join('\n');
+          if (navigator.clipboard) navigator.clipboard.writeText(joined).catch(() => {});
+          if (st && list.length) st.textContent = `lista (${list.length}) · ${list[list.length - 1].summary}`;
+          showToast(`Copiado (${list.length})`);
+          return;
+        }
+
+        if (navigator.clipboard) navigator.clipboard.writeText(summary).catch(() => {});
+        if (st) st.textContent = summary;
+        showToast(summary);
+        clearOutlines();
+        active = false;
+        document.removeEventListener('click', onClick, true);
+      }
+
+      const btn = document.getElementById(buttonId);
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const st = document.getElementById(statusId);
+          active = !active;
+          moreDropdown.classList.remove('open');
+          if (active) {
+            if (st) st.textContent = 'Toca un componente…';
+            showToast('Modo inspector: toca un bloque');
+            document.addEventListener('click', onClick, true);
+          } else {
+            if (st) st.textContent = 'Inspeccionar UI';
+            clearOutlines();
+            document.removeEventListener('click', onClick, true);
+          }
+        });
+      }
+    })();
+
+    /**
+     * ============================================================================
+     * ATAJOS DE TECLADO (1-4, 0, Enter, Espacio)
+     * ============================================================================
+     */
+    document.addEventListener('keydown', (e) => {
+      if (activeTab === 'inicio') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          startSession(false);
+        }
+        return;
+      }
+
+      if (activeTab === 'progreso') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          switchTab('inicio');
+        }
+        return;
+      }
+
+      if (activeTab === 'entreno') {
+        if (!state.active) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            startSession(false);
+          }
+          return;
+        }
+        const key = e.key;
+        if (state.phase === 'question') {
+          if (key === '0') { e.preventDefault(); enterGuide(); }
+          else if (['1', '2', '3', '4'].includes(key)) {
+            e.preventDefault();
+            answerQuestion(Number(key) - 1);
+          }
+        } else if (state.phase === 'feedback_ok') {
+          if (key === 'Enter' || key === ' ') { e.preventDefault(); nextChallenge(); }
+        } else if (state.phase === 'feedback_err') {
+          if (key === '0') { e.preventDefault(); enterGuide(); }
+          else if (key === 'Enter' || key === ' ') { e.preventDefault(); nextChallenge(); }
+        } else if (state.phase === 'guide') {
+          const step = currentItem().q.steps[state.guideStep];
+          const num = Number(key);
+          if (num >= 1 && num <= step.options.length) {
+            e.preventDefault();
+            answerGuideStep(num - 1);
+          }
+        } else if (state.phase === 'guide_done') {
+          if (key === 'Enter' || key === ' ') { e.preventDefault(); returnToQuestion(); }
+        }
+      }
+    });
+
+    // Arranque
+    render();
+  </script>
+</body>
+</html>
