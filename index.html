@@ -120,6 +120,11 @@
     .proj-info { min-width: 0; flex: 1; }
     .proj-title { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .proj-sub { font-size: 11.5px; font-weight: 600; color: var(--amber); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .roadmap-row { cursor: pointer; border-radius: 10px; padding: 10px 8px; margin: 0 -8px; transition: background .15s; }
+    .roadmap-row:hover { background: var(--card-hover); }
+    .roadmap-row.active { background: var(--accent-soft); }
+    .roadmap-num { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+    .badge.neutral { background: var(--pill-bg); color: var(--muted); }
 
     .legend { display: flex; gap: 14px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
@@ -214,6 +219,15 @@
       { id: 'frontend', label: 'Frontend' },
       { id: 'git', label: 'Git / Ágil' }
     ];
+
+    const ROADMAP_META = {
+      logica: { step: '01', goal: 'Acumuladores, condiciones y arrays' },
+      java: { step: '02', goal: 'Estado, colecciones, ciclos y try-catch' },
+      sql: { step: '03', goal: 'GROUP BY, JOINs y UPDATE seguro' },
+      backend: { step: '04', goal: 'Async/await, middlewares y HTTP' },
+      frontend: { step: '05', goal: 'DOM seguro, eventos y estado' },
+      git: { step: '06', goal: 'Ramas, rebase y flujo Kanban' }
+    };
 
     const CHALLENGES = [
       // ===================== LÓGICA (3) =====================
@@ -1162,10 +1176,11 @@
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
         return {
           guidedIds: Array.isArray(raw?.guidedIds) ? raw.guidedIds : [],
+          masteredIds: Array.isArray(raw?.masteredIds) ? raw.masteredIds : [],
           lastResults: raw?.lastResults && typeof raw.lastResults === 'object' ? raw.lastResults : {}
         };
       } catch {
-        return { guidedIds: [], lastResults: {} };
+        return { guidedIds: [], masteredIds: [], lastResults: {} };
       }
     }
 
@@ -1173,6 +1188,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           guidedIds: Array.from(savedGuided),
+          masteredIds: Array.from(savedMastered),
           lastResults: state.results && Object.keys(state.results).length ? state.results : lastResults
         }));
       } catch {}
@@ -1180,6 +1196,7 @@
 
     const savedData = loadSaved();
     let savedGuided = new Set(savedData.guidedIds);
+    let savedMastered = new Set(savedData.masteredIds);
     let lastResults = savedData.lastResults;
     let selectedModule = 'all';
     let activeTab = 'inicio';
@@ -1319,6 +1336,7 @@
         }
         if (!res.usedGuide || item.isColdRetry) {
           savedGuided.delete(q.id);
+          savedMastered.add(q.id);
         }
         if (res.usedGuide && !item.isColdRetry && !item.reinserted) {
           item.reinserted = true;
@@ -1329,6 +1347,7 @@
         state.phase = 'feedback_err';
         res.usedGuide = true;
         savedGuided.add(q.id);
+        savedMastered.delete(q.id);
         if (!item.reinserted) {
           item.reinserted = true;
           const pos = Math.min(state.idx + 3, state.queue.length);
@@ -1426,33 +1445,81 @@
       `;
     }
 
+    function getRoadmapStats() {
+      const stages = MODULES.filter(m => m.id !== 'all').map(m => {
+        const items = CHALLENGES.filter(c => c.module === m.id);
+        const done = items.filter(c => savedMastered.has(c.id)).length;
+        const guided = items.filter(c => savedGuided.has(c.id)).length;
+        const total = items.length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        const meta = ROADMAP_META[m.id] || { step: '00', goal: '' };
+        return { id: m.id, label: m.label, step: meta.step, goal: meta.goal, done, guided, total, pct };
+      });
+      const total = CHALLENGES.length;
+      const mastered = CHALLENGES.filter(c => savedMastered.has(c.id)).length;
+      const pct = total ? Math.round((mastered / total) * 100) : 0;
+      const nextStage = stages.find(s => s.done < s.total) || null;
+      return { stages, total, mastered, pct, nextStage };
+    }
+
+    function startRoadmap() {
+      const stats = getRoadmapStats();
+      if (selectedModule === 'all' && stats.nextStage) {
+        selectedModule = stats.nextStage.id;
+      }
+      startSession(false);
+    }
+
     function renderInicio() {
       const guidedCount = savedGuided.size;
-      const poolCount = selectedModule === 'all'
-        ? CHALLENGES.length
-        : CHALLENGES.filter(c => c.module === selectedModule).length;
-
-      const badgeCls = guidedCount > 0 ? 'amber' : 'green';
-      const badgeTxt = guidedCount > 0 ? `${guidedCount} guiadas` : 'Listo';
+      const stats = getRoadmapStats();
+      const heroBadgeCls = stats.pct === 100 ? 'green' : (stats.mastered > 0 ? 'amber' : 'neutral');
+      const heroBadgeTxt = stats.pct === 100
+        ? 'Ruta completa'
+        : `${stats.mastered}/${stats.total} · Ruta Prueba`;
+      const targetLabel = selectedModule === 'all'
+        ? (stats.nextStage ? `Continuar: ${stats.nextStage.label}` : 'Repasar Ruta Completa')
+        : `Entrenar: ${modLabel(selectedModule)}`;
 
       return `
         <div class="card hero-row" data-cid="sc-hero-inicio">
-          <span class="account-hero-amt num">${poolCount}</span>
-          <span class="badge ${badgeCls}"><span class="dot"></span>${badgeTxt}</span>
+          <span class="account-hero-amt num">${stats.pct}%</span>
+          <span class="badge ${heroBadgeCls}"><span class="dot"></span>${heroBadgeTxt}</span>
         </div>
 
         <div class="card" data-cid="sc-module-selector">
-          <div class="pill-grid">
-            ${MODULES.map(m => `
-              <button class="pill ${selectedModule === m.id ? 'active' : ''}" onclick="selectModule('${m.id}')">
-                ${m.label}
-              </button>
-            `).join('')}
+          <div class="progress-track" data-cid="sc-roadmap-progress">
+            <div class="progress-fill" style="width:${stats.pct}%;${stats.pct === 100 ? 'background:var(--green);' : ''}"></div>
           </div>
 
-          <button class="btn-primary" onclick="startSession(false)" data-cid="sc-btn-start">
-            Iniciar <span class="kbd">↵</span>
+          <div class="roadmap-list" data-cid="sc-roadmap-list">
+            ${stats.stages.map(st => {
+              const isNext = stats.nextStage && stats.nextStage.id === st.id;
+              const isSel = selectedModule === st.id;
+              const stCls = st.pct === 100 ? 'green' : (isNext ? 'amber' : 'neutral');
+              const stTxt = st.pct === 100 ? '100%' : `${st.done}/${st.total} · ${st.pct}%`;
+              return `
+                <div class="proj-row roadmap-row ${isSel ? 'active' : ''}" onclick="selectModule('${st.id}')" data-cid="sc-stage-${st.id}">
+                  <span class="roadmap-num">${st.step}</span>
+                  <div class="proj-info">
+                    <div class="proj-title">${esc(st.label)}</div>
+                    <div class="proj-sub" style="color:var(--muted)">${esc(st.goal)}</div>
+                  </div>
+                  <span class="badge ${stCls}"><span class="dot"></span>${stTxt}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <button class="btn-primary" style="margin-top:14px;" onclick="startRoadmap()" data-cid="sc-btn-start">
+            ${esc(targetLabel)} <span class="kbd">↵</span>
           </button>
+
+          ${selectedModule !== 'all' ? `
+            <button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="selectModule('all'); startSession(false);" data-cid="sc-btn-mix">
+              Modo mixto (${stats.total})
+            </button>
+          ` : ''}
 
           ${guidedCount > 0 ? `
             <button class="btn-amber" onclick="startSession(true)" data-cid="sc-btn-review-guided">
@@ -1652,60 +1719,41 @@
     }
 
     function renderProgreso() {
-      const resultsObj = Object.keys(state.results).length ? state.results : lastResults;
-      const entries = Object.entries(resultsObj);
-      const byMod = {};
-      let totalCold = 0;
-
-      entries.forEach(([, r]) => {
-        if (!byMod[r.module]) byMod[r.module] = { cold: 0, guided: 0, total: 0 };
-        byMod[r.module].total++;
-        if (r.solvedCold) {
-          byMod[r.module].cold++;
-          totalCold++;
-        } else {
-          byMod[r.module].guided++;
-        }
-      });
-
+      const stats = getRoadmapStats();
       const guidedList = CHALLENGES.filter(c => savedGuided.has(c.id));
       const guidedIds = guidedList.map(q => q.id);
-      const globalPct = entries.length ? Math.round((totalCold / entries.length) * 100) : 0;
-      const heroBadgeCls = entries.length === 0 ? 'amber' : (globalPct >= 70 ? 'green' : 'amber');
-      const heroBadgeTxt = entries.length === 0 ? 'Sin historial' : `${totalCold}/${entries.length} en frío`;
+      const heroBadgeCls = stats.pct === 100 ? 'green' : (stats.mastered > 0 ? 'amber' : 'neutral');
+      const heroBadgeTxt = stats.mastered === 0 ? 'Sin dominio aún' : `${stats.mastered}/${stats.total} dominados`;
 
       return `
         <div class="card hero-row" data-cid="sc-hero-progreso">
-          <span class="account-hero-amt num">${globalPct}%</span>
+          <span class="account-hero-amt num">${stats.pct}%</span>
           <span class="badge ${heroBadgeCls}"><span class="dot"></span>${heroBadgeTxt}</span>
         </div>
 
-        ${entries.length > 0 ? `
-          <div class="card card-stack" data-cid="sc-diag-bars">
-            <div class="legend">
-              <span class="legend-item"><span class="dot" style="background:var(--green)"></span>En frío</span>
-              <span class="legend-item"><span class="dot" style="background:var(--amber)"></span>Guiado</span>
-            </div>
-            <div class="summary-bars">
-              ${Object.entries(byMod).map(([modId, st]) => {
-                const coldPct = Math.round((st.cold / st.total) * 100);
-                const guidedPct = Math.round((st.guided / st.total) * 100);
-                return `
-                  <div class="bar-row">
-                    <div class="bar-meta">
-                      <span>${modLabel(modId)}</span>
-                      <span>${coldPct}% · ${st.cold}/${st.total}</span>
-                    </div>
-                    <div class="bar-track">
-                      <div class="bar-cold" style="width:${coldPct}%"></div>
-                      <div class="bar-guided" style="width:${guidedPct}%"></div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
+        <div class="card card-stack" data-cid="sc-diag-bars">
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:var(--green)"></span>Dominado</span>
+            <span class="legend-item"><span class="dot" style="background:var(--amber)"></span>En repaso</span>
           </div>
-        ` : ''}
+          <div class="summary-bars">
+            ${stats.stages.map(st => {
+              const guidedPct = st.total ? Math.round((st.guided / st.total) * 100) : 0;
+              return `
+                <div class="bar-row">
+                  <div class="bar-meta">
+                    <span>${st.step} · ${st.label}</span>
+                    <span>${st.pct}% · ${st.done}/${st.total}</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-cold" style="width:${st.pct}%"></div>
+                    <div class="bar-guided" style="width:${guidedPct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
 
         ${guidedList.length > 0 ? `
           <div class="card" data-cid="sc-guided-list">
@@ -1770,6 +1818,7 @@
 
     document.getElementById('menuResetProgress').addEventListener('click', () => {
       savedGuided.clear();
+      savedMastered.clear();
       lastResults = {};
       state.results = {};
       state.active = false;
