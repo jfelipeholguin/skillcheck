@@ -126,6 +126,21 @@
     .roadmap-num { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
     .badge.neutral { background: var(--pill-bg); color: var(--muted); }
 
+    /* Modo Lego Interactivo */
+    .lego-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 14px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; font-family: var(--mono); font-size: 13px; color: var(--code-text); line-height: 1.6; }
+    .lego-slot { min-width: 64px; padding: 5px 10px; border-radius: 8px; border: 1.5px dashed var(--accent); background: var(--card); color: var(--muted); font-family: var(--mono); font-size: 12px; font-weight: 700; }
+    .lego-slot.filled { border-style: solid; border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .lego-slot.ok { border-style: solid; border-color: var(--green); color: var(--green); background: var(--green-bg); }
+    .lego-slot.err { border-style: solid; border-color: var(--red); color: var(--red); background: var(--red-bg); }
+    .lego-tray { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lego-chip { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-family: var(--mono); font-size: 12.5px; font-weight: 700; }
+    .lego-chip:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .lego-chip.used { opacity: 0.32; pointer-events: none; }
+    .lego-sim { padding: 10px 12px; border-radius: 10px; font-family: var(--mono); font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .lego-sim.idle { background: var(--pill-bg); color: var(--muted); }
+    .lego-sim.ok { background: var(--green-bg); color: var(--green); }
+    .lego-sim.err { background: var(--red-bg); color: var(--red); }
+
     .legend { display: flex; gap: 14px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
 
@@ -327,6 +342,150 @@
           'Si `ejecutarMenu` retorna `false` al elegir Salir, el `while (appActiva)` termina la app de verdad.',
           'Separar "Cerrar sesión" (vuelve al login) de "Salir" (cierra app) evita bucles infinitos.'
         ]
+      }
+    };
+
+    const JAVA_LEGOS = {
+      'java-fund': {
+        goal: 'Guarda el precio decimal 49.5 en memoria',
+        parts: [{ slot: 0, label: 'tipo' }, { slot: 1, label: 'nombre' }, '=', { slot: 2, label: 'valor' }, ';'],
+        expected: ['double', 'precio', '49.5'],
+        chips: ['int', 'double', 'precio', '49.5', '"49.5"'],
+        slotFeedback: [
+          {
+            'int': 'int solo guarda enteros (corta .5); para decimales usa double.',
+            '"49.5"': 'Las comillas son texto, aquí va el tipo de dato.',
+            '49.5': 'Aquí va el tipo de dato (double), no el número.',
+            'precio': 'Primero va el tipo de dato, luego el nombre.'
+          },
+          {
+            'double': 'double es el tipo; aquí va el nombre de la variable.',
+            'int': 'int es un tipo; aquí va el nombre de la variable.',
+            '49.5': 'El nombre de una variable no puede ser un número.',
+            '"49.5"': 'El nombre de variable no lleva comillas.'
+          },
+          {
+            '"49.5"': 'Las comillas lo vuelven String (texto), no número decimal.',
+            'int': 'Aquí va el valor 49.5, no un tipo.',
+            'double': 'Aquí va el valor 49.5, no el tipo.',
+            'precio': 'Aquí va el valor numérico que quieres guardar (49.5).'
+          }
+        ],
+        simIdle: 'RAM · sin variable',
+        simOk: 'RAM · precio = 49.5 (double)'
+      },
+      'java-cond': {
+        goal: 'Permite acceso solo si rol es admin Y está activo',
+        parts: ['if (', { slot: 0, label: 'comparar rol' }, { slot: 1, label: 'operador' }, { slot: 2, label: 'estado' }, ') { entrar(); }'],
+        expected: ['rol.equals("admin")', '&&', 'activo'],
+        chips: ['rol == "admin"', 'rol.equals("admin")', '&&', '||', 'activo'],
+        slotFeedback: [
+          {
+            'rol == "admin"': 'En Java los String se comparan con .equals(), no con ==.',
+            '&&': 'Primero va la condición del rol, luego el operador.',
+            '||': 'Primero va la condición del rol, luego el operador.',
+            'activo': 'Empieza comparando el rol con .equals("admin").'
+          },
+          {
+            '||': '|| significa "O" (dejaría entrar inactivos); necesitas "Y" (&&).',
+            'rol == "admin"': 'Aquí va el operador lógico que une ambas condiciones.',
+            'activo': 'Antes de activo falta el operador lógico (&&).'
+          },
+          {
+            'rol == "admin"': 'Aquí va la segunda condición booleana: activo.',
+            '||': 'Aquí va el estado booleano activo.'
+          }
+        ],
+        simIdle: 'Puerta · condición incompleta',
+        simOk: 'Puerta · exige rol admin Y activo'
+      },
+      'java-loops': {
+        goal: 'Cierra el menú do-while cuando el usuario digite 3',
+        parts: ['do { ... } while (', { slot: 0, label: 'variable' }, { slot: 1, label: 'operador' }, { slot: 2, label: 'salir' }, ');'],
+        expected: ['opcion', '!=', '3'],
+        chips: ['opcion', '!=', '==', '3', '4'],
+        slotFeedback: [
+          {
+            '3': 'Primero va la variable que digita el usuario (opcion).',
+            '4': 'Primero va la variable opcion.',
+            '!=': 'Primero va la variable opcion, luego el operador.',
+            '==': 'Primero va la variable opcion, luego el operador.'
+          },
+          {
+            '==': 'Con == solo repetiría si elige 3; debe repetir MIENTRAS NO sea 3 (!=).',
+            '3': 'Falta el operador != entre opcion y 3.',
+            '4': 'Falta el operador != antes del número.'
+          },
+          {
+            '4': 'El menú llega hasta 3: con != 4 quedaría atrapado al digitar 3.',
+            '==': 'Aquí va el número de la opción Salir (3).'
+          }
+        ],
+        simIdle: 'Ciclo · sin condición de salida',
+        simOk: 'Ciclo · con 3 → 3 != 3 (false) → sale limpio'
+      },
+      'java-col': {
+        goal: 'Guarda el Map prenda dentro de la lista compartida inventario',
+        parts: [{ slot: 0, label: 'lista' }, '.', { slot: 1, label: 'método' }, '(', { slot: 2, label: 'registro' }, ');'],
+        expected: ['inventario', 'add', 'prenda'],
+        chips: ['inventario', 'System.out', 'add', 'println', 'prenda'],
+        slotFeedback: [
+          {
+            'System.out': 'System.out solo imprime en consola, no guarda en memoria.',
+            'add': 'Primero va el nombre de la lista (inventario).',
+            'println': 'println imprime; primero va la lista inventario.',
+            'prenda': 'Primero va la lista destino (inventario).'
+          },
+          {
+            'println': 'println solo muestra texto; para guardar en una List usa add.',
+            'System.out': 'Después del punto va el método de la lista (add).',
+            'prenda': 'Después del punto va el método add.'
+          },
+          {
+            'System.out': 'Dentro de add(...) va el objeto prenda que creaste.',
+            'println': 'Dentro de add(...) va el registro prenda.'
+          }
+        ],
+        simIdle: 'BD en memoria · 0 prendas',
+        simOk: 'BD en memoria · 1 prenda guardada'
+      },
+      'java-err': {
+        goal: 'Recupera el menú en el catch sin tumbar el programa',
+        parts: ['catch (Exception e) {', { slot: 0, label: 'avisar' }, { slot: 1, label: 'limpiar' }, '}'],
+        expected: ['avisarUsuario();', 'sc.nextLine();'],
+        chips: ['throw new RuntimeException(e);', 'avisarUsuario();', 'sc.nextLine();', 'System.exit(1);'],
+        slotFeedback: [
+          {
+            'throw new RuntimeException(e);': 'CRASH: relanzar RuntimeException tumba toda la app.',
+            'System.exit(1);': 'CRASH: System.exit cierra el programa en vez de dejar reintentar.',
+            'sc.nextLine();': 'Primero avisa al usuario, luego limpia el Scanner.'
+          },
+          {
+            'throw new RuntimeException(e);': 'CRASH: relanzar mata la app; limpia el buffer con sc.nextLine().',
+            'System.exit(1);': 'No cierres la app; limpia la entrada mala con sc.nextLine().'
+          }
+        ],
+        simIdle: 'Entrada "hola" · sin recuperación',
+        simOk: 'Entrada "hola" · error contenido + Scanner limpio (menú vivo)'
+      },
+      'java-app': {
+        goal: 'Termina el bucle principal al elegir 4. Salir',
+        parts: ['case 4 ->', { slot: 0, label: 'bandera' }, '=', { slot: 1, label: 'valor' }, ';'],
+        expected: ['appActiva', 'false'],
+        chips: ['appActiva', 'break', 'false', 'true'],
+        slotFeedback: [
+          {
+            'break': 'break solo rompe el menú interno y vuelve al login en bucle.',
+            'false': 'Primero va la bandera booleana (appActiva).',
+            'true': 'Primero va la bandera booleana (appActiva).'
+          },
+          {
+            'true': 'true mantiene el while(appActiva) corriendo; usa false para salir.',
+            'break': 'Aquí va el valor booleano false para apagar el bucle.'
+          }
+        ],
+        simIdle: 'while (appActiva) · corriendo',
+        simOk: 'while (appActiva) · appActiva = false → cierre limpio'
       }
     };
 
@@ -2040,11 +2199,49 @@
     }
 
     function openLesson(stageId) {
+      const lego = JAVA_LEGOS[stageId];
       selectedModule = stageId;
       state.active = true;
       state.phase = 'lesson';
       state.lessonStage = stageId;
+      state.lego = lego ? {
+        slots: Array(lego.expected.length).fill(null),
+        errSlot: null,
+        feedback: null,
+        solved: false
+      } : null;
       switchTab('entreno');
+    }
+
+    function pickLegoChip(chipIdx) {
+      if (state.phase !== 'lesson' || !state.lego || state.lego.solved) return;
+      const lego = JAVA_LEGOS[state.lessonStage];
+      const chip = lego.chips[chipIdx];
+      const nextIdx = state.lego.slots.findIndex(s => s === null);
+      if (nextIdx === -1) return;
+
+      if (chip === lego.expected[nextIdx]) {
+        state.lego.slots[nextIdx] = chip;
+        state.lego.errSlot = null;
+        state.lego.feedback = null;
+        if (state.lego.slots.every(s => s !== null)) {
+          state.lego.solved = true;
+        }
+      } else {
+        state.lego.errSlot = nextIdx;
+        state.lego.feedback =
+          (lego.slotFeedback[nextIdx] && lego.slotFeedback[nextIdx][chip]) ||
+          `Esa pieza no encaja en [${lego.parts.find(p => typeof p === 'object' && p.slot === nextIdx)?.label || 'este hueco'}]. Prueba otra.`;
+      }
+      render();
+    }
+
+    function clearLegoSlot(slotIdx) {
+      if (state.phase !== 'lesson' || !state.lego || state.lego.solved) return;
+      state.lego.slots[slotIdx] = null;
+      state.lego.errSlot = null;
+      state.lego.feedback = null;
+      render();
     }
 
     function startRoadmap() {
@@ -2108,9 +2305,9 @@
             ${esc(targetLabel)} <span class="kbd">↵</span>
           </button>
 
-          ${activeStage && JAVA_LESSONS[activeStage.id] && activeStage.done > 0 ? `
+          ${activeStage && JAVA_LEGOS[activeStage.id] && activeStage.done > 0 ? `
             <button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="openLesson('${activeStage.id}')" data-cid="sc-btn-lesson">
-              Ver concepto: ${esc(activeStage.label)}
+              Armar Lego: ${esc(activeStage.label)}
             </button>
           ` : ''}
 
@@ -2124,32 +2321,58 @@
     }
 
     function renderEntreno() {
-      if (state.active && state.phase === 'lesson' && JAVA_LESSONS[state.lessonStage]) {
-        const lesson = JAVA_LESSONS[state.lessonStage];
+      if (state.active && state.phase === 'lesson' && JAVA_LEGOS[state.lessonStage]) {
+        const lego = JAVA_LEGOS[state.lessonStage];
         const meta = ROADMAP_META[state.lessonStage] || { step: '01', goal: '' };
+        const lg = state.lego || { slots: Array(lego.expected.length).fill(null), errSlot: null, feedback: null, solved: false };
+        const usedSet = new Set(lg.slots.filter(Boolean));
+        const simCls = lg.solved ? 'ok' : (lg.feedback ? 'err' : 'idle');
+        const simTxt = lg.solved ? lego.simOk : (lg.feedback || lego.simIdle);
+
         return `
           <div class="session-meta" data-cid="sc-lesson-meta">
             <div class="session-left">
-              <span class="badge neutral">ETAPA ${meta.step} · CONCEPTO</span>
+              <span class="badge ${lg.solved ? 'green' : 'amber'}"><span class="dot"></span>ETAPA ${meta.step} · LEGO</span>
             </div>
             <span class="num">${modLabel(state.lessonStage)}</span>
           </div>
 
           <div class="card card-stack" data-cid="sc-lesson-card">
-            <div class="prompt" data-cid="sc-lesson-title">${esc(lesson.title)}</div>
-            <div style="font-size:13.5px;line-height:1.5;color:var(--muted);" data-cid="sc-lesson-what">${esc(lesson.what)}</div>
-            ${renderCode(lesson.code)}
-            <div class="trace-box" data-cid="sc-lesson-keys">
-              ${lesson.keys.map((k, i) => `
-                <div class="trace-item">
-                  <span class="trace-idx">${i + 1}.</span>
-                  <span>${esc(k)}</span>
-                </div>
-              `).join('')}
+            <div class="prompt" data-cid="sc-lesson-title">${esc(lego.goal)}</div>
+
+            <div class="lego-stage" data-cid="sc-lego-stage">
+              ${lego.parts.map(p => {
+                if (typeof p === 'string') return `<span>${esc(p)}</span>`;
+                const val = lg.slots[p.slot];
+                const cls = lg.solved ? 'ok' : (val ? 'filled' : (lg.errSlot === p.slot ? 'err' : ''));
+                return `<button class="lego-slot ${cls}" onclick="clearLegoSlot(${p.slot})" data-cid="sc-lego-slot-${p.slot}">${esc(val || p.label)}</button>`;
+              }).join('')}
             </div>
-            <button class="btn-primary" onclick="startSession(false)" data-cid="sc-btn-lesson-start">
-              Entendido — ir a los retos <span class="kbd">↵</span>
-            </button>
+
+            <div class="lego-sim ${simCls}" data-cid="sc-lego-sim">
+              <span class="dot"></span>
+              <span>${esc(simTxt)}</span>
+            </div>
+
+            ${!lg.solved ? `
+              <div class="lego-tray" data-cid="sc-lego-tray">
+                ${lego.chips.map((chip, idx) => `
+                  <button class="lego-chip ${usedSet.has(chip) ? 'used' : ''}" onclick="pickLegoChip(${idx})" data-cid="sc-lego-chip-${idx}">
+                    ${esc(chip)}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${lg.solved ? `
+              <button class="btn-primary" onclick="startSession(false)" data-cid="sc-btn-lesson-start">
+                Armado correcto — certificar etapa <span class="kbd">↵</span>
+              </button>
+            ` : `
+              <button class="btn-ghost" style="width:100%;" onclick="startSession(false)" data-cid="sc-btn-lesson-skip">
+                Ir directo a los retos
+              </button>
+            `}
           </div>
         `;
       }
@@ -2552,7 +2775,7 @@
         }
         const key = e.key;
         if (state.phase === 'lesson') {
-          if (key === 'Enter' || key === ' ') { e.preventDefault(); startSession(false); }
+          if ((key === 'Enter' || key === ' ') && state.lego?.solved) { e.preventDefault(); startSession(false); }
         } else if (state.phase === 'question') {
           if (key === '0') { e.preventDefault(); enterGuide(); }
           else if (['1', '2', '3', '4'].includes(key)) {
