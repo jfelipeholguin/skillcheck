@@ -141,6 +141,19 @@
     .lego-sim.ok { background: var(--green-bg); color: var(--green); }
     .lego-sim.err { background: var(--red-bg); color: var(--red); }
 
+    /* Rayos X Visual & Glosario */
+    .xray-box { padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--code-bg); display: flex; flex-direction: column; gap: 10px; }
+    .xray-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; }
+    .xray-token { padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--card); font-weight: 700; }
+    .xray-token.used { opacity: 0.35; text-decoration: line-through; }
+    .xray-token.warn { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+    .xray-token.ok { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+    .xray-tabs { display: flex; gap: 6px; }
+    .xray-tab { flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .xray-tab.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .glos-term { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .glos-plain { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+
     .legend { display: flex; gap: 14px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
 
@@ -182,6 +195,10 @@
           <button class="more-item" id="menuToggleTheme">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
             <span>Cambiar tema</span>
+          </button>
+          <button class="more-item" id="menuGlossary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>Glosario técnico</span>
           </button>
           <button class="more-item" id="menuResetProgress">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
@@ -489,6 +506,19 @@
       }
     };
 
+    const GLOSSARY = [
+      { pro: 'Buffer', plain: 'Fila del teclado (datos en espera)' },
+      { pro: 'Salto de línea (\\n)', plain: 'Tecla Enter invisible' },
+      { pro: 'Excepción', plain: 'Fallo mientras corre el programa' },
+      { pro: 'Iteración', plain: 'Una vuelta del ciclo' },
+      { pro: 'Scope / Ámbito', plain: 'Dónde vive y sobrevive una variable' },
+      { pro: 'Hardcoded / Quemado', plain: 'Dato fijo escrito a mano en código' },
+      { pro: 'Boolean / Bandera', plain: 'Interruptor sí / no (true / false)' },
+      { pro: 'HashMap (Clave-Valor)', plain: 'Ficha con etiquetas (ej. precio: 50)' },
+      { pro: 'NullPointerException', plain: 'Intentar usar una caja vacía (null)' },
+      { pro: 'RuntimeException', plain: 'Fallo sin atrapar que tumba la app' }
+    ];
+
     const CHALLENGES = [
       // ===================== 01. VARIABLES Y SCANNER =====================
       {
@@ -526,6 +556,7 @@
       {
         id: 'jf-2',
         module: 'java-fund',
+        xray: 'scanner',
         code: [
           'Scanner sc = new Scanner(System.in);',
           'System.out.print("Precio: ");',
@@ -536,29 +567,29 @@
         ],
         prompt: '¿Por qué es importante la línea 4 (`sc.nextLine();`) después de `sc.nextInt()`?',
         options: [
-          'Consume el salto de línea (Enter) pendiente para que no se salte el nombre',
+          'Recoge y bota el Enter invisible sobrante para que no se salte el nombre',
           'Borra la variable precio',
           'Cierra el Scanner',
           'Convierte el precio a texto'
         ],
         answer: 0,
-        summaryTrace: 'nextInt() deja el Enter en el buffer → sc.nextLine() lo limpia antes de leer texto',
+        summaryTrace: 'nextInt() agarra el número y deja el Enter en la fila → línea 4 bota ese Enter',
         steps: [
           {
             highlightLine: [3],
-            prompt: 'Cuando presionas Enter tras digitar un número en `sc.nextInt()`, ¿qué queda en el buffer?',
-            options: ['El salto de línea (`\\n`) del Enter', 'Nada, queda vacío'],
+            prompt: 'Escribes 50 y presionas Enter. `sc.nextInt()` solo agarra el 50: ¿qué queda tirado en la fila del teclado?',
+            options: ['La tecla Enter invisible', 'Nada, queda vacía'],
             correct: 0,
-            trace: 'nextInt() solo lee el número, deja el Enter',
-            hint: '`nextInt()` se detiene justo antes del Enter.'
+            trace: 'nextInt() agarra 50 y deja el Enter en la fila',
+            hint: 'Al teclado entraron 2 cosas: [50] y [Enter]. nextInt() solo tomó el 50.'
           },
           {
             highlightLine: [4, 6],
-            prompt: 'Si no pones `sc.nextLine()` en la línea 4, ¿qué leería la línea 6?',
-            options: ['Un texto vacío `""` y se saltaría la pregunta del nombre', 'El nombre completo sin problema'],
+            prompt: 'Si borras la línea 4, ¿qué hace la línea 6 al ver ese Enter sobrante?',
+            options: ['Cree que ya presionaste Enter y se salta el nombre (queda vacío)', 'Espera tu nombre normal'],
             correct: 0,
-            trace: 'limpiar buffer evita que nextLine() lea vacío',
-            hint: 'El siguiente `nextLine()` absorbería el Enter sobrante.'
+            trace: 'línea 4 bota el Enter sobrante → línea 6 sí espera tu nombre',
+            hint: 'Prueba el interruptor Rayos X arriba: compara "Sin línea 4" vs "Con línea 4".'
           }
         ]
       },
@@ -2165,6 +2196,34 @@
      * RENDERIZADO EDITORIAL (ANIMUS EDITORIAL UI)
      * ============================================================================
      */
+    function setXrayMode(mode) {
+      state.xrayMode = mode;
+      render();
+    }
+
+    function renderXray(q) {
+      if (q.xray !== 'scanner') return '';
+      const withClean = state.xrayMode === 'with';
+      return `
+        <div class="xray-box" data-cid="sc-xray-box">
+          <div class="xray-tabs">
+            <button class="xray-tab ${!withClean ? 'on' : ''}" onclick="setXrayMode('without')" data-cid="sc-xray-without">Sin línea 4</button>
+            <button class="xray-tab ${withClean ? 'on' : ''}" onclick="setXrayMode('with')" data-cid="sc-xray-with">Con línea 4</button>
+          </div>
+          <div class="xray-row">
+            <span style="color:var(--muted);">Teclado:</span>
+            <span class="xray-token used">50</span>
+            <span class="xray-token ${withClean ? 'ok' : 'warn'}">↵ Enter</span>
+            ${withClean ? '<span class="xray-token ok">Camisa</span>' : ''}
+          </div>
+          <div class="lego-sim ${withClean ? 'ok' : 'err'}" data-cid="sc-xray-result">
+            <span class="dot"></span>
+            <span>${withClean ? 'Línea 4 bota ↵ Enter → nombre = "Camisa" (sí espera)' : 'nombre agarra el ↵ Enter sobrante → nombre = "" (se saltó)'}</span>
+          </div>
+        </div>
+      `;
+    }
+
     function renderCode(lines, highlightLines = []) {
       const hlSet = new Set(highlightLines);
       return `
@@ -2559,6 +2618,7 @@
 
         <div class="card card-stack ${isGuide ? 'guide-mode' : ''}" data-cid="sc-challenge-card">
           ${renderCode(q.code, hlLines)}
+          ${q.xray ? renderXray(q) : ''}
           ${bodyHtml}
         </div>
       `;
@@ -2599,6 +2659,15 @@
               `;
             }).join('')}
           </div>
+        </div>
+
+        <div class="card" data-cid="sc-glossary-card">
+          ${GLOSSARY.map((g, i) => `
+            <div class="proj-row" data-cid="sc-glos-${i}">
+              <span class="glos-term">${esc(g.pro)}</span>
+              <span class="glos-plain">${esc(g.plain)}</span>
+            </div>
+          `).join('')}
         </div>
 
         ${guidedList.length > 0 ? `
@@ -2660,6 +2729,14 @@
       applyTheme(next);
       moreDropdown.classList.remove('open');
       showToast(next === 'dark' ? 'Tema oscuro' : 'Tema claro');
+    });
+
+    document.getElementById('menuGlossary').addEventListener('click', () => {
+      moreDropdown.classList.remove('open');
+      switchTab('progreso');
+      setTimeout(() => {
+        document.querySelector('[data-cid="sc-glossary-card"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
     });
 
     document.getElementById('menuResetProgress').addEventListener('click', () => {
