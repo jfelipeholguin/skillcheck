@@ -151,6 +151,12 @@
     .xray-tabs { display: flex; gap: 6px; }
     .xray-tab { flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 11.5px; font-weight: 700; color: var(--muted); }
     .xray-tab.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .sim-screen { background: #0b111e; color: #e6edf7; border-radius: 9px; padding: 10px 12px; font-family: var(--mono); font-size: 12px; min-height: 46px; display: flex; flex-direction: column; gap: 4px; }
+    .sim-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sim-vars { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: 11.5px; }
+    .sim-var { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); font-weight: 700; color: var(--text); }
+    .sim-var.ok { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+    .sim-var.warn { border-color: var(--red); background: var(--red-bg); color: var(--red); }
     .glos-term { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .glos-plain { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
 
@@ -2198,27 +2204,54 @@
      */
     function setXrayMode(mode) {
       state.xrayMode = mode;
+      state.simStep = 0;
+      render();
+    }
+
+    function stepSim() {
+      const skip4 = state.xrayMode === 'without';
+      let next = (state.simStep || 0) + 1;
+      if (skip4 && next === 4) next = 5;
+      if (next > 6) next = 0;
+      state.simStep = next;
       render();
     }
 
     function renderXray(q) {
       if (q.xray !== 'scanner') return '';
-      const withClean = state.xrayMode === 'with';
+      const withClean = state.xrayMode !== 'without';
+      const s = state.simStep || 0;
+      const kbOn = s >= 1;
+      const showPrecio = s >= 2;
+      const hasPrecio = s >= 3;
+      const enterLeft = hasPrecio && (!withClean || s < 4);
+      const showNombre = s >= 5;
+      const hasNombre = s >= 6;
+
       return `
         <div class="xray-box" data-cid="sc-xray-box">
-          <div class="xray-tabs">
-            <button class="xray-tab ${!withClean ? 'on' : ''}" onclick="setXrayMode('without')" data-cid="sc-xray-without">Sin línea 4</button>
-            <button class="xray-tab ${withClean ? 'on' : ''}" onclick="setXrayMode('with')" data-cid="sc-xray-with">Con línea 4</button>
+          <div class="sim-top">
+            <span class="badge ${kbOn ? 'green' : 'neutral'}"><span class="dot"></span>TECLADO: ${kbOn ? 'ON' : 'OFF'}</span>
+            <div style="display:flex;gap:6px;">
+              <button class="xray-tab ${withClean ? 'on' : ''}" onclick="setXrayMode('with')" data-cid="sc-xray-with">Con L4</button>
+              <button class="xray-tab ${!withClean ? 'on' : ''}" onclick="setXrayMode('without')" data-cid="sc-xray-without">Sin L4</button>
+              <button class="btn-ghost" style="padding:5px 10px;font-size:11.5px;" onclick="stepSim()" data-cid="sc-xray-step">
+                ${s >= 6 ? 'Reiniciar' : `Paso (${s}/6)`}
+              </button>
+            </div>
           </div>
-          <div class="xray-row">
-            <span style="color:var(--muted);">Teclado:</span>
-            <span class="xray-token used">50</span>
-            <span class="xray-token ${withClean ? 'ok' : 'warn'}">↵ Enter</span>
-            ${withClean ? '<span class="xray-token ok">Camisa</span>' : ''}
+
+          <div class="sim-screen" data-cid="sc-xray-screen">
+            ${!showPrecio ? '<span style="opacity:0.45;">_ (pulsa Paso para ejecutar línea a línea)</span>' : ''}
+            ${showPrecio ? `<div>Precio: ${hasPrecio ? '50' : '_'}</div>` : ''}
+            ${showNombre ? `<div>Nombre: ${hasNombre ? (withClean ? 'Camisa' : '"" (se saltó)') : '_'}</div>` : ''}
           </div>
-          <div class="lego-sim ${withClean ? 'ok' : 'err'}" data-cid="sc-xray-result">
-            <span class="dot"></span>
-            <span>${withClean ? 'Línea 4 bota ↵ Enter → nombre = "Camisa" (sí espera)' : 'nombre agarra el ↵ Enter sobrante → nombre = "" (se saltó)'}</span>
+
+          <div class="sim-vars" data-cid="sc-xray-result">
+            ${hasPrecio ? '<span class="sim-var ok">precio = 50</span>' : ''}
+            ${enterLeft ? '<span class="sim-var warn">↵ Enter suelto</span>' : ''}
+            ${withClean && s === 4 ? '<span class="sim-var ok">↵ Enter borrado</span>' : ''}
+            ${hasNombre ? `<span class="sim-var ${withClean ? 'ok' : 'warn'}">nombre = ${withClean ? '"Camisa"' : '""'}</span>` : ''}
           </div>
         </div>
       `;
@@ -2463,6 +2496,8 @@
         hlLines = q.steps[state.guideStep].highlightLine || [];
       } else if (state.phase === 'guide_done') {
         hlLines = q.steps.flatMap(s => s.highlightLine || []);
+      } else if (q.xray && state.simStep > 0) {
+        hlLines = [state.simStep];
       }
 
       let bodyHtml = '';
