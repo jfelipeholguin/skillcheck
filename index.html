@@ -212,24 +212,599 @@
      */
     const MODULES = [
       { id: 'all', label: 'Todos' },
-      { id: 'logica', label: 'Lógica' },
-      { id: 'java', label: 'Java / Flujo' },
-      { id: 'sql', label: 'SQL' },
-      { id: 'backend', label: 'Backend' },
-      { id: 'frontend', label: 'Frontend' },
-      { id: 'git', label: 'Git / Ágil' }
+      { id: 'java-fund', label: 'Variables y Scanner' },
+      { id: 'java-cond', label: 'Condicionales' },
+      { id: 'java-loops', label: 'Ciclos (for / while)' },
+      { id: 'java-col', label: 'Colecciones (List / Map)' },
+      { id: 'java-err', label: 'Manejo de Errores' },
+      { id: 'java-app', label: 'Flujo de App (Examen)' }
     ];
 
     const ROADMAP_META = {
-      logica: { step: '01', goal: 'Acumuladores, condiciones y arrays' },
-      java: { step: '02', goal: 'Estado, colecciones, ciclos y try-catch' },
-      sql: { step: '03', goal: 'GROUP BY, JOINs y UPDATE seguro' },
-      backend: { step: '04', goal: 'Async/await, middlewares y HTTP' },
-      frontend: { step: '05', goal: 'DOM seguro, eventos y estado' },
-      git: { step: '06', goal: 'Ramas, rebase y flujo Kanban' }
+      'java-fund': { step: '01', goal: 'int, String, boolean y Scanner' },
+      'java-cond': { step: '02', goal: 'if/else, operadores lógicos y switch' },
+      'java-loops': { step: '03', goal: 'for, while, do-while y salida' },
+      'java-col': { step: '04', goal: 'ArrayList, HashMap y List<Map>' },
+      'java-err': { step: '05', goal: 'try-catch sin tumbar el programa' },
+      'java-app': { step: '06', goal: 'Estado compartido y ciclo de vida' }
+    };
+
+    const JAVA_LESSONS = {
+      'java-fund': {
+        title: 'Variables, Tipos y Scanner',
+        what: 'Una variable es una caja con nombre y tipo fijo en Java. `Scanner` es la herramienta para leer lo que el usuario escribe por teclado.',
+        code: [
+          'Scanner sc = new Scanner(System.in);',
+          'String nombre = sc.nextLine(); // texto',
+          'int edad = sc.nextInt();       // entero',
+          'double precio = 49.90;         // decimal',
+          'boolean activo = true;         // verdadero/falso'
+        ],
+        keys: [
+          'En Java siempre declaras el tipo antes del nombre (`int`, `String`, `double`, `boolean`).',
+          'Usa `sc.nextLine()` para texto completo y `sc.nextInt()` para números enteros.',
+          'Trampa común: después de `sc.nextInt()`, queda un salto de línea pendiente; limpia con `sc.nextLine()`.'
+        ]
+      },
+      'java-cond': {
+        title: 'Condicionales (if / else y switch)',
+        what: 'Permiten que el programa tome decisiones según una condición verdadera o falsa, o según la opción elegida en un menú.',
+        code: [
+          'if (edad >= 18 && activo) {',
+          '  System.out.println("Acceso permitido");',
+          '} else {',
+          '  System.out.println("Acceso denegado");',
+          '}'
+        ],
+        keys: [
+          '`&&` exige que AMBAS condiciones sean verdaderas; `||` exige al menos una.',
+          'Para comparar `String` en Java usa `.equals()`, nunca `==`.',
+          'En un menú numérico usa `switch (opcion)` y siempre incluye `default:` para opciones inválidas.'
+        ]
+      },
+      'java-loops': {
+        title: 'Ciclos (for, while y do-while)',
+        what: 'Un ciclo repite un bloque de código mientras una condición sea verdadera. Sin condición de salida real, el programa queda atrapado.',
+        code: [
+          'int opcion = 0;',
+          'do {',
+          '  System.out.println("1. Ver | 2. Salir");',
+          '  opcion = sc.nextInt();',
+          '} while (opcion != 2);'
+        ],
+        keys: [
+          '`while` evalúa la condición ANTES de entrar; `do-while` ejecuta al menos 1 vez y evalúa al final.',
+          'Ideal para menús: `do-while` muestra el menú y repite mientras `opcion != opcionDeSalida`.',
+          'Trampa común: que el menú diga "3. Salir" pero el `while` diga `opcion != 4`.'
+        ]
+      },
+      'java-col': {
+        title: 'Colecciones (ArrayList y HashMap)',
+        what: '`ArrayList` es una lista dinámica (como una tabla de filas) y `HashMap` guarda pares clave-valor (como los campos de una prenda o usuario).',
+        code: [
+          'List<Map<String, Object>> inventario = new ArrayList<>();',
+          'Map<String, Object> prenda = new HashMap<>();',
+          'prenda.put("nombre", "Camisa");',
+          'prenda.put("precio", 50000);',
+          'inventario.add(prenda);'
+        ],
+        keys: [
+          '`List` guarda muchos elementos en orden (`.add()`, `.size()`, `.isEmpty()`).',
+          '`Map` representa un solo registro con etiquetas (`.put("clave", valor)`, `.get("clave")`).',
+          'Declara `inventario` AFUERA del menú para que no se borre en cada vuelta.'
+        ]
+      },
+      'java-err': {
+        title: 'Manejo de Errores (try-catch)',
+        what: '`try` intenta ejecutar código riesgoso (como leer un número) y `catch` atrapa el fallo para avisar al usuario sin cerrar el programa.',
+        code: [
+          'try {',
+          '  opcion = sc.nextInt();',
+          '} catch (Exception e) {',
+          '  System.out.println("Ingresa un número válido.");',
+          '  sc.nextLine(); // limpia el texto inválido',
+          '}'
+        ],
+        keys: [
+          'Si el usuario escribe `"hola"` en `sc.nextInt()`, Java lanza `InputMismatchException`.',
+          'Nunca pongas `throw new RuntimeException(e)` en el `catch` de un menú: eso tumba toda la app.',
+          'Siempre llama `sc.nextLine()` dentro del `catch` para vaciar el texto malo del `Scanner`.'
+        ]
+      },
+      'java-app': {
+        title: 'Arquitectura y Ciclo de Vida',
+        what: 'Es el "amarre" completo: todas las opciones leen y escriben en la misma lista en memoria, y el usuario puede salir de la app limpiamente.',
+        code: [
+          'boolean appActiva = true;',
+          'while (appActiva) {',
+          '  if (autenticar(sc)) {',
+          '    appActiva = ejecutarMenu(sc, inventario);',
+          '  }',
+          '}'
+        ],
+        keys: [
+          'Opción 1 agrega a `inventario` (`add`); Opción 2 recorre ese mismo `inventario` (cero datos quemados).',
+          'Si `ejecutarMenu` retorna `false` al elegir Salir, el `while (appActiva)` termina la app de verdad.',
+          'Separar "Cerrar sesión" (vuelve al login) de "Salir" (cierra app) evita bucles infinitos.'
+        ]
+      }
     };
 
     const CHALLENGES = [
+      // ===================== 01. VARIABLES Y SCANNER =====================
+      {
+        id: 'jf-1',
+        module: 'java-fund',
+        code: [
+          'String producto = "Camisa";',
+          'int cantidad = 3;',
+          'double precio = 49.5;',
+          'boolean disponible = true;'
+        ],
+        prompt: 'Si quieres guardar el precio exacto con decimales (`49.5`), ¿qué tipo de dato usas en Java?',
+        options: ['int', 'double', 'String', 'boolean'],
+        answer: 1,
+        summaryTrace: 'int = enteros, double = decimales, String = texto, boolean = true/false',
+        steps: [
+          {
+            highlightLine: [2, 3],
+            prompt: '¿Qué diferencia hay entre `int` y `double`?',
+            options: ['`int` guarda enteros y `double` guarda decimales', 'Son exactamente iguales'],
+            correct: 0,
+            trace: 'int = sin decimales; double = con decimales',
+            hint: '3 es entero (`int`), 49.5 tiene punto decimal (`double`).'
+          },
+          {
+            highlightLine: [1, 4],
+            prompt: '¿Para qué sirve `boolean`?',
+            options: ['Para guardar verdadero o falso (`true`/`false`)', 'Para guardar texto entre comillas'],
+            correct: 0,
+            trace: 'boolean = estado lógico true/false',
+            hint: '`String` usa comillas para texto; `boolean` solo acepta `true` o `false`.'
+          }
+        ]
+      },
+      {
+        id: 'jf-2',
+        module: 'java-fund',
+        code: [
+          'Scanner sc = new Scanner(System.in);',
+          'System.out.print("Precio: ");',
+          'int precio = sc.nextInt();',
+          'sc.nextLine();',
+          'System.out.print("Nombre: ");',
+          'String nombre = sc.nextLine();'
+        ],
+        prompt: '¿Por qué es importante la línea 4 (`sc.nextLine();`) después de `sc.nextInt()`?',
+        options: [
+          'Consume el salto de línea (Enter) pendiente para que no se salte el nombre',
+          'Borra la variable precio',
+          'Cierra el Scanner',
+          'Convierte el precio a texto'
+        ],
+        answer: 0,
+        summaryTrace: 'nextInt() deja el Enter en el buffer → sc.nextLine() lo limpia antes de leer texto',
+        steps: [
+          {
+            highlightLine: [3],
+            prompt: 'Cuando presionas Enter tras digitar un número en `sc.nextInt()`, ¿qué queda en el buffer?',
+            options: ['El salto de línea (`\\n`) del Enter', 'Nada, queda vacío'],
+            correct: 0,
+            trace: 'nextInt() solo lee el número, deja el Enter',
+            hint: '`nextInt()` se detiene justo antes del Enter.'
+          },
+          {
+            highlightLine: [4, 6],
+            prompt: 'Si no pones `sc.nextLine()` en la línea 4, ¿qué leería la línea 6?',
+            options: ['Un texto vacío `""` y se saltaría la pregunta del nombre', 'El nombre completo sin problema'],
+            correct: 0,
+            trace: 'limpiar buffer evita que nextLine() lea vacío',
+            hint: 'El siguiente `nextLine()` absorbería el Enter sobrante.'
+          }
+        ]
+      },
+
+      // ===================== 02. CONDICIONALES =====================
+      {
+        id: 'jc-1',
+        module: 'java-cond',
+        code: [
+          'String rol = "admin";',
+          'boolean activo = false;',
+          'if (rol.equals("admin") && activo) {',
+          '  System.out.println("Entra");',
+          '} else {',
+          '  System.out.println("Bloqueado");',
+          '}'
+        ],
+        prompt: '¿Qué imprime este bloque `if / else`?',
+        options: ['Entra', 'Bloqueado', 'Error de compilación', 'No imprime nada'],
+        answer: 1,
+        summaryTrace: 'true && false → false → entra al else ("Bloqueado")',
+        steps: [
+          {
+            highlightLine: [1, 3],
+            prompt: '¿Es `rol.equals("admin")` verdadero?',
+            options: ['Sí (true)', 'No (false)'],
+            correct: 0,
+            trace: 'rol.equals("admin") es true',
+            hint: '`rol` vale `"admin"`, y `.equals()` compara el contenido del String.'
+          },
+          {
+            highlightLine: [2, 3],
+            prompt: 'Con `activo = false`, ¿qué da `true && false`?',
+            options: ['false (porque `&&` exige que ambos sean true)', 'true'],
+            correct: 0,
+            trace: 'true && false = false → va al else',
+            hint: 'Con `&&` basta un `false` para que toda la condición sea falsa.'
+          }
+        ]
+      },
+      {
+        id: 'jc-2',
+        module: 'java-cond',
+        code: [
+          'int opcion = 9;',
+          'switch (opcion) {',
+          '  case 1 -> System.out.println("Registrar");',
+          '  case 2 -> System.out.println("Listar");',
+          '  default -> System.out.println("Opción inválida");',
+          '}'
+        ],
+        prompt: 'Si el usuario digita `9`, ¿qué hace el `switch`?',
+        options: [
+          'Ejecuta el case 1',
+          'Ejecuta `default` e imprime "Opción inválida"',
+          'Se cierra el programa con error',
+          'No hace nada'
+        ],
+        answer: 1,
+        summaryTrace: 'opcion = 9 no coincide con 1 ni 2 → cae en default',
+        steps: [
+          {
+            highlightLine: [1, 3, 4],
+            prompt: '¿Coincide `opcion = 9` con `case 1` o `case 2`?',
+            options: ['No, con ninguno', 'Sí, con case 2'],
+            correct: 0,
+            trace: '9 no es 1 ni 2',
+            hint: 'Ningún `case` tiene el valor `9`.'
+          },
+          {
+            highlightLine: [5],
+            prompt: 'Cuando ningún `case` coincide, ¿qué bloque se ejecuta?',
+            options: ['`default`', 'Vuelve al inicio solo'],
+            correct: 0,
+            trace: 'default maneja cualquier valor inesperado',
+            hint: '`default` es el equivalente al `else` final en un `switch`.'
+          }
+        ]
+      },
+
+      // ===================== 03. CICLOS (FOR / WHILE) =====================
+      {
+        id: 'jl-1',
+        module: 'java-loops',
+        code: [
+          'int i = 1;',
+          'while (i <= 3) {',
+          '  System.out.println("Intento " + i);',
+          '  i++;',
+          '}'
+        ],
+        prompt: '¿Cuántas veces imprime este `while`?',
+        options: ['2 veces', '3 veces (Intento 1, 2, 3)', '4 veces', 'Infinitas veces'],
+        answer: 1,
+        summaryTrace: 'i = 1, 2, 3 cumplen (i <= 3) → imprime 3 veces; con i = 4 sale',
+        steps: [
+          {
+            highlightLine: [1, 2],
+            prompt: 'Un `while` repite su bloque mientras la condición sea `true`. Con `i = 1`, ¿entra?',
+            options: ['Sí, porque `1 <= 3` es true', 'No, se salta el ciclo'],
+            correct: 0,
+            trace: 'i=1 entra (1 <= 3)',
+            hint: 'Evalúa `1 <= 3`.'
+          },
+          {
+            highlightLine: [4],
+            prompt: '¿Para qué sirve `i++` al final de cada vuelta?',
+            options: [
+              'Aumenta `i` en 1 para que algún día sea mayor a 3 y el `while` termine',
+              'Reinicia `i` a 0'
+            ],
+            correct: 0,
+            trace: 'i++ avanza: 1 → 2 → 3 → 4 (sale)',
+            hint: 'Sin `i++`, `i` siempre sería 1 y tendrías un bucle infinito.'
+          }
+        ]
+      },
+      {
+        id: 'jl-2',
+        module: 'java-loops',
+        code: [
+          'int opcion = 0;',
+          'do {',
+          '  System.out.println("1. Registrar | 2. Listar | 3. Salir");',
+          '  opcion = sc.nextInt();',
+          '} while (opcion != 3);'
+        ],
+        prompt: '¿Por qué usamos `do-while` en un menú y cuándo se detiene este ciclo?',
+        options: [
+          'Muestra el menú al menos 1 vez y se detiene cuando el usuario digita `3`',
+          'Nunca entra si `opcion` empieza en `0`',
+          'Se detiene cuando digita `4`',
+          'Solo funciona 1 vez y no repite'
+        ],
+        answer: 0,
+        summaryTrace: 'do-while garantiza mostrar el menú 1 vez y repite mientras opcion != 3',
+        steps: [
+          {
+            highlightLine: [2, 3],
+            prompt: 'Aunque `opcion` arranca en `0`, ¿el `do-while` muestra el menú la primera vez?',
+            options: ['Sí, porque `do-while` evalúa la condición AL FINAL', 'No, evalúa antes'],
+            correct: 0,
+            trace: 'do-while ejecuta primero, pregunta después',
+            hint: 'Esa es la gran diferencia frente a `while`.'
+          },
+          {
+            highlightLine: [5],
+            prompt: 'Si el menú tiene `3. Salir`, ¿cuándo `opcion != 3` se vuelve `false` para salir?',
+            options: ['Cuando `opcion` es `3`', 'Cuando `opcion` es `4`'],
+            correct: 0,
+            trace: '3 != 3 es false → sale del menú',
+            hint: 'La condición del `while` debe coincidir con el número de Salir del menú.'
+          }
+        ]
+      },
+
+      // ===================== 04. COLECCIONES (LIST / MAP) =====================
+      {
+        id: 'jcol-1',
+        module: 'java-col',
+        code: [
+          'List<Map<String, Object>> inventario = new ArrayList<>();',
+          'Map<String, Object> prenda = new HashMap<>();',
+          'prenda.put("nombre", "Gorra");',
+          'prenda.put("precio", 35000);',
+          'inventario.add(prenda);',
+          'System.out.println(inventario.size());'
+        ],
+        prompt: '¿Qué imprime `inventario.size()` al final?',
+        options: ['0', '1', '2', '35000'],
+        answer: 1,
+        summaryTrace: 'prenda (1 Map con 2 campos) se agrega a inventario → inventario.size() = 1',
+        steps: [
+          {
+            highlightLine: [2, 3, 4],
+            prompt: '`prenda` tiene 2 `.put(...)` (`nombre` y `precio`). ¿Cuántos objetos `Map` son en total?',
+            options: ['1 solo Map (1 prenda con 2 campos)', '2 Maps distintos'],
+            correct: 0,
+            trace: '1 Map = 1 registro con múltiples campos',
+            hint: 'Cada `.put` agrega una propiedad a la misma prenda.'
+          },
+          {
+            highlightLine: [5, 6],
+            prompt: 'Al hacer `inventario.add(prenda)`, ¿cuántos elementos hay en la lista `inventario`?',
+            options: ['1', '2'],
+            correct: 0,
+            trace: 'inventario tiene 1 prenda → size() = 1',
+            hint: '`.size()` cuenta cuántas prendas hay en la lista, no cuántos campos tiene cada prenda.'
+          }
+        ]
+      },
+      {
+        id: 'jcol-2',
+        module: 'java-col',
+        code: [
+          '// Dentro de case 1:',
+          'Map<String, Object> prenda = new HashMap<>();',
+          'prenda.put("nombre", nombre);',
+          'System.out.println("Registrada: " + prenda);',
+          '// (falta agregarla a inventario)'
+        ],
+        prompt: 'Si solo imprimes `prenda` sin hacer `inventario.add(prenda)`, ¿qué pasa después?',
+        options: [
+          'Queda guardada en memoria automáticamente',
+          'Se pierde al terminar el `case 1` y Opción 2 no la verá',
+          'Java la guarda en un archivo',
+          'Lanza NullPointerException'
+        ],
+        answer: 1,
+        summaryTrace: 'sin inventario.add(prenda) el Map muere al salir del case 1',
+        steps: [
+          {
+            highlightLine: [2, 4],
+            prompt: '`System.out.println` muestra texto en pantalla. ¿Eso guarda el dato en la lista?',
+            options: ['No, solo lo imprime en consola', 'Sí, también lo guarda'],
+            correct: 0,
+            trace: 'imprimir ≠ persistir en memoria',
+            hint: 'La consola es solo salida visual.'
+          },
+          {
+            highlightLine: [5],
+            prompt: '¿Qué instrucción falta para que sobreviva en memoria?',
+            options: ['`inventario.add(prenda);`', '`new ArrayList<>();`'],
+            correct: 0,
+            trace: 'inventario.add(prenda) persiste la prenda en la lista compartida',
+            hint: '`.add(...)` inserta el Map dentro de la `List`.'
+          }
+        ]
+      },
+
+      // ===================== 05. MANEJO DE ERRORES =====================
+      {
+        id: 'je-1',
+        module: 'java-err',
+        code: [
+          'try {',
+          '  System.out.print("Opción: ");',
+          '  opcion = sc.nextInt();',
+          '} catch (Exception e) {',
+          '  System.out.println("Solo números, por favor.");',
+          '  sc.nextLine();',
+          '}'
+        ],
+        prompt: 'El usuario escribe `"hola"` en vez de un número. ¿Qué hace este `try-catch`?',
+        options: [
+          'El programa se cae con crash',
+          'Atrapa el error, avisa "Solo números", limpia el Scanner y sigue vivo',
+          'Convierte "hola" en 1',
+          'Repite sin mostrar nada'
+        ],
+        answer: 1,
+        summaryTrace: 'nextInt() falla → entra al catch → avisa + sc.nextLine() limpia → el menú sigue vivo',
+        steps: [
+          {
+            highlightLine: [3],
+            prompt: '¿Qué ocurre en `sc.nextInt()` si llega texto como `"hola"`?',
+            options: ['Lanza `InputMismatchException` y salta al `catch`', 'Devuelve 0'],
+            correct: 0,
+            trace: 'fallo de tipo salta directo al bloque catch',
+            hint: '`nextInt()` solo acepta enteros.'
+          },
+          {
+            highlightLine: [5, 6],
+            prompt: '¿Por qué es obligatorio `sc.nextLine()` dentro del `catch`?',
+            options: [
+              'Para limpiar `"hola"` del buffer y evitar un bucle infinito',
+              'Para cerrar el programa'
+            ],
+            correct: 0,
+            trace: 'sc.nextLine() descarta la entrada inválida',
+            hint: 'Si no limpias el `Scanner`, en la siguiente vuelta volverá a leer `"hola"`.'
+          }
+        ]
+      },
+      {
+        id: 'je-2',
+        module: 'java-err',
+        code: [
+          'try {',
+          '  opcion = sc.nextInt();',
+          '} catch (Exception e) {',
+          '  throw new RuntimeException(e);',
+          '}'
+        ],
+        prompt: '¿Por qué `throw new RuntimeException(e);` es un error en un menú interactivo?',
+        options: [
+          'Porque en vez de manejar el fallo, relanza el error y tumba todo el programa',
+          'Porque `RuntimeException` limpia el Scanner',
+          'Porque no compila en Java',
+          'Porque vuelve al login'
+        ],
+        answer: 0,
+        summaryTrace: 'throw new RuntimeException(e) mata la app en lugar de recuperarse',
+        steps: [
+          {
+            highlightLine: [4],
+            prompt: '¿Qué significa la palabra clave `throw`?',
+            options: ['Lanza una excepción hacia arriba (detiene el método/programa)', 'Ignora el error'],
+            correct: 0,
+            trace: 'throw = reventar/propagar el error',
+            hint: 'Un `catch` debe *resolver* o *avisar*, no volver a explotar.'
+          },
+          {
+            highlightLine: [3, 4],
+            prompt: '¿Qué debería ir en lugar de `throw new RuntimeException(e)`?',
+            options: [
+              'Un mensaje claro al usuario + `sc.nextLine();` para reintentar',
+              'Un `System.exit(1)`'
+            ],
+            correct: 0,
+            trace: 'recuperación controlada mantiene el programa vivo',
+            hint: 'El usuario debe poder corregir su digitación sin perder la sesión.'
+          }
+        ]
+      },
+
+      // ===================== 06. FLUJO DE APP (EXAMEN) =====================
+      {
+        id: 'ja-1',
+        module: 'java-app',
+        code: [
+          'case 2:',
+          '  List<Map<String, Object>> inv = new ArrayList<>();',
+          '  inv.add(Map.of("nombre", "Camisa", "precio", 50000));',
+          '  for (Map<String, Object> p : inv) {',
+          '    System.out.println(p);',
+          '  }',
+          '  break;'
+        ],
+        prompt: 'El usuario registró "Chaqueta" en Opción 1 y entra a Opción 2. ¿Por qué no aparece?',
+        options: [
+          'Porque `case 2` crea una lista nueva con datos quemados en vez de leer `inventario`',
+          'Porque el `for` está mal escrito',
+          'Porque falta `break`',
+          'Porque `Map.of` borra la Opción 1'
+        ],
+        answer: 0,
+        summaryTrace: 'case 2 recrea lista local con datos fijos → debe recorrer la lista compartida inventario',
+        steps: [
+          {
+            highlightLine: [2, 3],
+            prompt: '¿Qué hace `new ArrayList<>()` dentro de `case 2`?',
+            options: [
+              'Crea una lista temporal nueva e ignora todo lo guardado en Opción 1',
+              'Lee automáticamente la lista de Opción 1'
+            ],
+            correct: 0,
+            trace: 'lista local ≠ lista compartida',
+            hint: 'Opción 1 y Opción 2 deben apuntar a la MISMA variable `inventario`.'
+          },
+          {
+            highlightLine: [4, 5],
+            prompt: 'Si `inventario` está vacío, ¿qué debe hacer `case 2`?',
+            options: [
+              'Mostrar "No hay prendas registradas"',
+              'Inventar 2 prendas fijas'
+            ],
+            correct: 0,
+            trace: 'if (inventario.isEmpty()) → mensaje real',
+            hint: 'Nunca maquilles la salida con datos quemados.'
+          }
+        ]
+      },
+      {
+        id: 'ja-2',
+        module: 'java-app',
+        code: [
+          'while (true) {',
+          '  if (autenticar(sc)) {',
+          '    mostrarMenu(sc, inventario); // case 3 hace break;',
+          '  }',
+          '}'
+        ],
+        prompt: 'El usuario elige `3. Salir` dentro de `mostrarMenu`. ¿Por qué el programa NO termina?',
+        options: [
+          'Porque el `break` solo cierra el menú interno y el `while (true)` vuelve a pedir login',
+          'Porque `autenticar` retorna false',
+          'Porque `inventario` sigue lleno',
+          'Porque Java no permite salir de métodos'
+        ],
+        answer: 0,
+        summaryTrace: 'break interno vuelve al while(true) del login → usar boolean appActiva para salida real',
+        steps: [
+          {
+            highlightLine: [1, 3],
+            prompt: 'Cuando `mostrarMenu` termina, ¿qué condición evalúa el bucle externo?',
+            options: ['`while (true)` — siempre verdadero, vuelve al login', '`while (false)` — termina'],
+            correct: 0,
+            trace: 'while(true) atrapa al usuario en el login',
+            hint: 'Mientras el bucle externo sea `true`, nunca termina.'
+          },
+          {
+            highlightLine: [1, 3],
+            prompt: '¿Cómo amarras el ciclo de vida completo?',
+            options: [
+              'Usar `boolean appActiva = true;` y que el menú pueda volver `false` al salir',
+              'Poner otro `break` afuera sin condición'
+            ],
+            correct: 0,
+            trace: 'boolean appActiva controla inicio y fin real de la app',
+            hint: 'Así el usuario decide si cierra sesión o termina el programa.'
+          }
+        ]
+      },
+
       // ===================== LÓGICA (3) =====================
       {
         id: 'log-1',
@@ -1455,17 +2030,32 @@
         const meta = ROADMAP_META[m.id] || { step: '00', goal: '' };
         return { id: m.id, label: m.label, step: meta.step, goal: meta.goal, done, guided, total, pct };
       });
-      const total = CHALLENGES.length;
-      const mastered = CHALLENGES.filter(c => savedMastered.has(c.id)).length;
+      const courseIds = new Set(stages.map(s => s.id));
+      const courseItems = CHALLENGES.filter(c => courseIds.has(c.module));
+      const total = courseItems.length;
+      const mastered = courseItems.filter(c => savedMastered.has(c.id)).length;
       const pct = total ? Math.round((mastered / total) * 100) : 0;
       const nextStage = stages.find(s => s.done < s.total) || null;
       return { stages, total, mastered, pct, nextStage };
+    }
+
+    function openLesson(stageId) {
+      selectedModule = stageId;
+      state.active = true;
+      state.phase = 'lesson';
+      state.lessonStage = stageId;
+      switchTab('entreno');
     }
 
     function startRoadmap() {
       const stats = getRoadmapStats();
       if (selectedModule === 'all' && stats.nextStage) {
         selectedModule = stats.nextStage.id;
+      }
+      const st = stats.stages.find(s => s.id === selectedModule);
+      if (st && JAVA_LESSONS[st.id] && st.done === 0) {
+        openLesson(st.id);
+        return;
       }
       startSession(false);
     }
@@ -1475,11 +2065,14 @@
       const stats = getRoadmapStats();
       const heroBadgeCls = stats.pct === 100 ? 'green' : (stats.mastered > 0 ? 'amber' : 'neutral');
       const heroBadgeTxt = stats.pct === 100
-        ? 'Ruta completa'
-        : `${stats.mastered}/${stats.total} · Ruta Prueba`;
-      const targetLabel = selectedModule === 'all'
-        ? (stats.nextStage ? `Continuar: ${stats.nextStage.label}` : 'Repasar Ruta Completa')
-        : `Entrenar: ${modLabel(selectedModule)}`;
+        ? 'Java Certificado'
+        : `${stats.mastered}/${stats.total} · Curso Java`;
+      const activeStage = selectedModule === 'all'
+        ? stats.nextStage
+        : stats.stages.find(s => s.id === selectedModule);
+      const targetLabel = activeStage
+        ? (activeStage.done === 0 ? `Aprender: ${activeStage.label}` : `Practicar: ${activeStage.label}`)
+        : 'Repasar Curso Java';
 
       return `
         <div class="card hero-row" data-cid="sc-hero-inicio">
@@ -1515,9 +2108,9 @@
             ${esc(targetLabel)} <span class="kbd">↵</span>
           </button>
 
-          ${selectedModule !== 'all' ? `
-            <button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="selectModule('all'); startSession(false);" data-cid="sc-btn-mix">
-              Modo mixto (${stats.total})
+          ${activeStage && JAVA_LESSONS[activeStage.id] && activeStage.done > 0 ? `
+            <button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="openLesson('${activeStage.id}')" data-cid="sc-btn-lesson">
+              Ver concepto: ${esc(activeStage.label)}
             </button>
           ` : ''}
 
@@ -1531,6 +2124,36 @@
     }
 
     function renderEntreno() {
+      if (state.active && state.phase === 'lesson' && JAVA_LESSONS[state.lessonStage]) {
+        const lesson = JAVA_LESSONS[state.lessonStage];
+        const meta = ROADMAP_META[state.lessonStage] || { step: '01', goal: '' };
+        return `
+          <div class="session-meta" data-cid="sc-lesson-meta">
+            <div class="session-left">
+              <span class="badge neutral">ETAPA ${meta.step} · CONCEPTO</span>
+            </div>
+            <span class="num">${modLabel(state.lessonStage)}</span>
+          </div>
+
+          <div class="card card-stack" data-cid="sc-lesson-card">
+            <div class="prompt" data-cid="sc-lesson-title">${esc(lesson.title)}</div>
+            <div style="font-size:13.5px;line-height:1.5;color:var(--muted);" data-cid="sc-lesson-what">${esc(lesson.what)}</div>
+            ${renderCode(lesson.code)}
+            <div class="trace-box" data-cid="sc-lesson-keys">
+              ${lesson.keys.map((k, i) => `
+                <div class="trace-item">
+                  <span class="trace-idx">${i + 1}.</span>
+                  <span>${esc(k)}</span>
+                </div>
+              `).join('')}
+            </div>
+            <button class="btn-primary" onclick="startSession(false)" data-cid="sc-btn-lesson-start">
+              Entendido — ir a los retos <span class="kbd">↵</span>
+            </button>
+          </div>
+        `;
+      }
+
       if (!state.active || !currentItem()) {
         return `
           <div class="card hero-row" data-cid="sc-hero-entreno-idle">
@@ -1906,7 +2529,7 @@
       if (activeTab === 'inicio') {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          startSession(false);
+          startRoadmap();
         }
         return;
       }
@@ -1928,7 +2551,9 @@
           return;
         }
         const key = e.key;
-        if (state.phase === 'question') {
+        if (state.phase === 'lesson') {
+          if (key === 'Enter' || key === ' ') { e.preventDefault(); startSession(false); }
+        } else if (state.phase === 'question') {
           if (key === '0') { e.preventDefault(); enterGuide(); }
           else if (['1', '2', '3', '4'].includes(key)) {
             e.preventDefault();
