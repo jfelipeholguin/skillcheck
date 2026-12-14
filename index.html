@@ -2661,7 +2661,7 @@
           </div>
         </div>
 
-        <div class="card" data-cid="sc-glossary-card">
+        <div class="card" id="scGlossaryCard" data-cid="sc-glossary-card">
           ${GLOSSARY.map((g, i) => `
             <div class="proj-row" data-cid="sc-glos-${i}">
               <span class="glos-term">${esc(g.pro)}</span>
@@ -2735,7 +2735,7 @@
       moreDropdown.classList.remove('open');
       switchTab('progreso');
       setTimeout(() => {
-        document.querySelector('[data-cid="sc-glossary-card"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('scGlossaryCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 60);
     });
 
