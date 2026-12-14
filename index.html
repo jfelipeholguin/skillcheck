@@ -1195,6 +1195,7 @@
       guideTraces: [],
       guideHint: null,
       guideWrongIdx: null,
+      guideBreakdownLevel: 0,
       results: {}
     };
 
@@ -1287,6 +1288,7 @@
         guideTraces: [],
         guideHint: null,
         guideWrongIdx: null,
+        guideBreakdownLevel: 0,
         results: {}
       };
       switchTab('entreno');
@@ -1352,6 +1354,14 @@
       state.guideTraces = [];
       state.guideHint = null;
       state.guideWrongIdx = null;
+      state.guideBreakdownLevel = 0;
+      render();
+    }
+
+    function idkGuideStep() {
+      if (state.phase !== 'guide') return;
+      state.guideWrongIdx = null;
+      state.guideBreakdownLevel = Math.min(2, (state.guideBreakdownLevel || 0) + 1);
       render();
     }
 
@@ -1364,6 +1374,7 @@
         state.guideTraces.push(step.trace);
         state.guideHint = null;
         state.guideWrongIdx = null;
+        state.guideBreakdownLevel = 0;
         if (state.guideStep + 1 < q.steps.length) {
           state.guideStep++;
         } else {
@@ -1547,6 +1558,9 @@
         `;
       } else if (state.phase === 'guide') {
         const step = q.steps[state.guideStep];
+        const focusLines = (step.highlightLine || [])
+          .map(ln => `Línea ${ln}: ${(q.code[ln - 1] || '').trim()}`)
+          .filter(Boolean);
         bodyHtml = `
           <div class="guide-header" data-cid="sc-guide-header">
             <span>MODO CEREBRO · PASO ${state.guideStep + 1}/${q.steps.length}</span>
@@ -1568,6 +1582,16 @@
 
           ${state.guideHint ? `<div class="hint-bar" data-cid="sc-guide-hint">${esc(state.guideHint)}</div>` : ''}
 
+          ${state.guideBreakdownLevel >= 1 ? `
+            <div class="hint-bar" data-cid="sc-guide-breakdown">
+              ${focusLines.length ? `<div><strong>Mira aquí:</strong> ${esc(focusLines.join(' | '))}</div>` : ''}
+              <div><strong>Desglose simple:</strong> ${esc(step.hint)}</div>
+              ${state.guideBreakdownLevel >= 2 ? `
+                <div style="margin-top:6px;"><strong>Por qué:</strong> ${esc(step.trace)} → <strong>${esc(step.options[step.correct])}</strong></div>
+              ` : ''}
+            </div>
+          ` : ''}
+
           <div class="options" data-cid="sc-guide-options">
             ${step.options.map((opt, i) => `
               <button class="opt-btn guide-hover ${state.guideWrongIdx === i ? 'wrong' : ''}" onclick="answerGuideStep(${i})">
@@ -1575,6 +1599,12 @@
                 <span>${esc(opt)}</span>
               </button>
             `).join('')}
+            ${state.guideBreakdownLevel < 2 ? `
+              <button class="opt-btn guide-hover" onclick="idkGuideStep()" data-cid="sc-guide-idk">
+                <span class="kbd">0</span>
+                <span>${state.guideBreakdownLevel === 0 ? 'No sé — explícamelo más simple' : 'Sigo sin entender — ver por qué'}</span>
+              </button>
+            ` : ''}
           </div>
         `;
       } else if (state.phase === 'guide_done') {
@@ -1863,7 +1893,10 @@
         } else if (state.phase === 'guide') {
           const step = currentItem().q.steps[state.guideStep];
           const num = Number(key);
-          if (num >= 1 && num <= step.options.length) {
+          if (key === '0') {
+            e.preventDefault();
+            idkGuideStep();
+          } else if (num >= 1 && num <= step.options.length) {
             e.preventDefault();
             answerGuideStep(num - 1);
           }
